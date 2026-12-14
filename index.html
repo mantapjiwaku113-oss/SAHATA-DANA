@@ -2103,7 +2103,12 @@ async function toggleRiwayatPembayaran(pengajuanId, wadah, tombol) {
 
       const nominal = document.createElement("div");
       nominal.className = "history-item-amount";
-      nominal.textContent = "Pembayaran " + (index + 1) + ": " + formatRupiah(item.jumlah_pembayaran);
+      const ringkasanLama = String(item.catatan || "").toLowerCase().includes(
+        "ringkasan pembayaran sebelum fitur riwayat transaksi diaktifkan"
+      );
+      nominal.textContent = ringkasanLama
+        ? "Ringkasan pembayaran lama: " + formatRupiah(item.jumlah_pembayaran)
+        : "Pembayaran " + (index + 1) + ": " + formatRupiah(item.jumlah_pembayaran);
 
       barisRiwayat.append(tanggal, nominal);
 

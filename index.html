@@ -839,9 +839,18 @@ footer{letter-spacing:.25px}
       </div>
     </section>
 
+    <section id="panelDirektoriKaryawan" class="panel" hidden>
+      <div class="panel-heading">
+        <div><h2>Profil Karyawan</h2><div class="sub">Direktori profil akun karyawan yang telah disetujui. Pengajuan dan riwayat kasbon mereka tidak ditampilkan.</div></div>
+        <button id="tombolMuatDirektori" class="secondary" type="button">Muat ulang</button>
+      </div>
+      <p id="pesanDirektori" class="notice" role="status" aria-live="polite"></p>
+      <div id="daftarDirektori"><div class="empty">Memuat profil karyawan...</div></div>
+    </section>
+
     <section class="panel">
       <div class="panel-heading">
-        <div><h2>Pengajuan Kasbon</h2><div class="sub">Daftar pengajuan kasbon karyawan.</div></div>
+        <div><h2>Pengajuan Kasbon</h2><div class="sub">Daftar pengajuan kasbon milik akun yang sedang masuk.</div></div>
         <button id="tombolMuatUlang" class="secondary" type="button">Muat ulang</button>
       </div>
       <div id="pesanDashboard" class="notice" role="status"></div>
@@ -1022,6 +1031,7 @@ let penggunaSaatIni = null;
 let profilSaatIni = null;
 let pengajuanSaatIni = [];
 let profilKaryawanCache = [];
+let direktoriKaryawan = [];
 let dataLaporanKasbon = [];
 let dataLaporanTerfilter = [];
 let sedangMemuat = false;
@@ -1076,6 +1086,7 @@ function aturTampilanDashboard() {
   const adalahAdmin = profilSaatIni?.role === "admin";
   $("panelVerifikasi").hidden = adalahAdmin;
   $("panelFotoProfil").hidden = adalahAdmin;
+  $("panelDirektoriKaryawan").hidden = adalahAdmin;
   $("tombolAdmin").hidden = !adalahAdmin;
   $("bukaForm").hidden = adalahAdmin;
   $("areaForm").hidden = true;
@@ -1111,12 +1122,62 @@ async function periksaAkun(user) {
   if (profilSaatIni?.role !== "admin") {
     await muatFotoProfilSaya();
     await muatVerifikasiSaya();
+    await muatDirektoriKaryawan();
   }
   return true;
 }
 
+async function muatDirektoriKaryawan() {
+  if (!penggunaSaatIni || profilSaatIni?.role !== "employee" || profilSaatIni?.account_status !== "approved") return;
+  const wadah = $("daftarDirektori");
+  pesan($("pesanDirektori"), "Memuat profil karyawan...");
+  wadah.replaceChildren();
+  try {
+    const { data, error } = await supabaseClient
+      .from("profiles")
+      .select("id, full_name, role, account_status, created_at")
+      .eq("role", "employee")
+      .eq("account_status", "approved")
+      .neq("id", penggunaSaatIni.id)
+      .order("full_name", { ascending: true });
+    if (error) throw error;
+    direktoriKaryawan = (Array.isArray(data) ? data : []).filter(p => p.id !== penggunaSaatIni.id && p.role === "employee" && p.account_status === "approved");
+    wadah.replaceChildren();
+    if (!direktoriKaryawan.length) {
+      wadah.innerHTML = '<div class="empty">Belum ada profil karyawan lain yang disetujui.</div>';
+      pesan($("pesanDirektori"), "Direktori profil dimuat.", "success");
+      return;
+    }
+    direktoriKaryawan.forEach(profil => {
+      const kartu = document.createElement("div");
+      kartu.className = "request";
+      const nama = document.createElement("div");
+      nama.className = "request-title";
+      nama.textContent = profil.full_name || "Karyawan";
+      const detail = document.createElement("div");
+      detail.className = "request-meta";
+      detail.textContent = "Akun karyawan · Disetujui";
+      kartu.append(nama, detail);
+      wadah.appendChild(kartu);
+    });
+    pesan($("pesanDirektori"), "Menampilkan " + direktoriKaryawan.length + " profil karyawan. Informasi pengajuan dan pembayaran tidak termasuk dalam direktori.", "success");
+  } catch (error) {
+    direktoriKaryawan = [];
+    wadah.innerHTML = '<div class="empty">Direktori profil belum dapat dimuat.</div>';
+    pesan($("pesanDirektori"), "Gagal memuat direktori: " + error.message + ". Periksa kebijakan SELECT pada tabel profiles di Supabase.", "error");
+  }
+}
+
 async function muatPengajuan() {
   if (!penggunaSaatIni || sedangMemuat) return;
+  const idPenggunaSaatIni = penggunaSaatIni.id;
+  const adalahAdminSaatIni = profilSaatIni?.role === "admin" && profilSaatIni?.account_status === "approved";
+  if (!adalahAdminSaatIni && profilSaatIni?.role !== "employee") {
+    pengajuanSaatIni = [];
+    $("daftarPengajuan").innerHTML = '<div class="empty">Akses pengajuan tidak diizinkan untuk akun ini.</div>';
+    perbaruiRingkasan();
+    return;
+  }
   sedangMemuat = true;
   $("daftarPengajuan").replaceChildren();
   $("daftarPengajuan").innerHTML = '<div class="empty">Memuat pengajuan...</div>';
@@ -1128,17 +1189,32 @@ async function muatPengajuan() {
       .select("id, user_id, nama_karyawan, jumlah_kasbon, alasan, status, tanggal_pengajuan, bunga_persen, jumlah_bunga, total_bayar, jumlah_dibayar, tanggal_pencairan, tanggal_pelunasan")
       .order("tanggal_pengajuan", { ascending: false });
 
-    if (profilSaatIni?.role !== "admin") {
-      query = query.eq("user_id", penggunaSaatIni.id);
+    // Pembatasan di query untuk tampilan; RLS Supabase tetap wajib menjadi pengaman utama.
+    if (!adalahAdminSaatIni) {
+      query = query.eq("user_id", idPenggunaSaatIni);
     }
 
     const { data, error } = await query;
     if (error) throw error;
-    pengajuanSaatIni = data || [];
+    const hasil = Array.isArray(data) ? data : [];
+
+    // Pertahanan tambahan: jangan pernah merender baris milik akun lain pada tampilan karyawan.
+    if (!adalahAdminSaatIni && hasil.some(item => item.user_id !== idPenggunaSaatIni)) {
+      console.error("Peringatan keamanan: query kasbon mengembalikan baris milik akun lain.");
+      pengajuanSaatIni = hasil.filter(item => item.user_id === idPenggunaSaatIni);
+      renderPengajuanDashboard();
+      perbaruiRingkasan();
+      pesan($("pesanDashboard"), "Peringatan keamanan: data lintas akun terdeteksi. Baris tersebut disembunyikan. Admin perlu memeriksa kebijakan RLS Supabase.", "error");
+      return;
+    }
+
+    pengajuanSaatIni = adalahAdminSaatIni ? hasil : hasil.filter(item => item.user_id === idPenggunaSaatIni);
     renderPengajuanDashboard();
     perbaruiRingkasan();
   } catch (error) {
-    $("daftarPengajuan").innerHTML = '<div class="empty">Data pengajuan belum dapat dimuat.</div>';
+    pengajuanSaatIni = [];
+    renderPengajuanDashboard();
+    perbaruiRingkasan();
     pesan($("pesanDashboard"), "Gagal memuat pengajuan: " + error.message, "error");
   } finally {
     sedangMemuat = false;
@@ -1299,6 +1375,11 @@ $("tombolKeluar").addEventListener("click", async () => {
   penggunaSaatIni = null;
   profilSaatIni = null;
   pengajuanSaatIni = [];
+  profilKaryawanCache = [];
+  direktoriKaryawan = [];
+  dataLaporanKasbon = [];
+  dataLaporanTerfilter = [];
+  sedangMemuat = false;
   urlFotoProfilSaya = null;
   $("fotoHeaderProfil").removeAttribute("src");
   $("fotoHeaderProfil").hidden = true;
@@ -2058,6 +2139,13 @@ async function catatPembayaranKasbon(id, tombol) {
 }
 
 async function toggleRiwayatPembayaran(pengajuanId, wadah, tombol) {
+  // Karyawan hanya boleh membuka riwayat dari pengajuan yang sudah dimuat sebagai miliknya.
+  const pengajuanInduk = pengajuanSaatIni.find(item => String(item.id) === String(pengajuanId));
+  const adalahAdminAktif = profilSaatIni?.role === "admin" && profilSaatIni?.account_status === "approved";
+  if (!penggunaSaatIni || (!adalahAdminAktif && (!pengajuanInduk || pengajuanInduk.user_id !== penggunaSaatIni.id))) {
+    alert("Akses riwayat pembayaran ditolak. Karyawan hanya dapat melihat riwayat pengajuannya sendiri.");
+    return;
+  }
   const panelLama = wadah.querySelector(".history-panel");
   if (panelLama) {
     panelLama.remove();

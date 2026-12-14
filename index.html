@@ -1159,7 +1159,7 @@ async function muatDirektoriKaryawan() {
   } catch (error) {
     direktoriKaryawan = [];
     wadah.innerHTML = '<div class="empty">Direktori profil belum dapat dimuat.</div>';
-    pesan($("pesanDirektori"), "Direktori belum siap. Fungsi daftar_karyawan_disetujui perlu dibuat di Supabase sebelum pengujian akhir.", "error");
+    pesan($("pesanDirektori"), "Direktori gagal dimuat. Tekan Muat ulang untuk mencoba lagi. Jika masalah berlanjut, periksa konfigurasi Supabase.", "error");
     console.error("Gagal memuat direktori karyawan:", error);
   }
 }
@@ -1349,6 +1349,9 @@ $("batal").addEventListener("click", () => {
 $("tombolMuatUlang").addEventListener("click", async () => {
   await muatPengajuan();
   if (profilSaatIni?.role === "admin" && !$("panelAdmin").hidden) await muatPanelAdmin();
+});
+$("tombolMuatDirektori").addEventListener("click", async () => {
+  await muatDirektoriKaryawan();
 });
 $("tombolTutupAdmin").addEventListener("click", () => {
   $("panelAdmin").hidden = true;

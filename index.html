@@ -1133,15 +1133,10 @@ async function muatDirektoriKaryawan() {
   pesan($("pesanDirektori"), "Memuat profil karyawan...");
   wadah.replaceChildren();
   try {
-    const { data, error } = await supabaseClient
-      .from("profiles")
-      .select("id, full_name, role, account_status, created_at")
-      .eq("role", "employee")
-      .eq("account_status", "approved")
-      .neq("id", penggunaSaatIni.id)
-      .order("full_name", { ascending: true });
+    // Direktori mengambil hanya kolom aman melalui RPC, bukan membaca tabel profiles secara langsung.
+    const { data, error } = await supabaseClient.rpc("daftar_karyawan_disetujui");
     if (error) throw error;
-    direktoriKaryawan = (Array.isArray(data) ? data : []).filter(p => p.id !== penggunaSaatIni.id && p.role === "employee" && p.account_status === "approved");
+    direktoriKaryawan = (Array.isArray(data) ? data : []).filter(p => p && p.id && p.id !== penggunaSaatIni.id);
     wadah.replaceChildren();
     if (!direktoriKaryawan.length) {
       wadah.innerHTML = '<div class="empty">Belum ada profil karyawan lain yang disetujui.</div>';
@@ -1156,15 +1151,16 @@ async function muatDirektoriKaryawan() {
       nama.textContent = profil.full_name || "Karyawan";
       const detail = document.createElement("div");
       detail.className = "request-meta";
-      detail.textContent = "Akun karyawan · Disetujui";
+      detail.textContent = "Karyawan · Disetujui";
       kartu.append(nama, detail);
       wadah.appendChild(kartu);
     });
-    pesan($("pesanDirektori"), "Menampilkan " + direktoriKaryawan.length + " profil karyawan. Informasi pengajuan dan pembayaran tidak termasuk dalam direktori.", "success");
+    pesan($("pesanDirektori"), "Menampilkan " + direktoriKaryawan.length + " profil karyawan. Informasi pengajuan, pembayaran, dan foto profil tidak termasuk dalam direktori.", "success");
   } catch (error) {
     direktoriKaryawan = [];
     wadah.innerHTML = '<div class="empty">Direktori profil belum dapat dimuat.</div>';
-    pesan($("pesanDirektori"), "Gagal memuat direktori: " + error.message + ". Periksa kebijakan SELECT pada tabel profiles di Supabase.", "error");
+    pesan($("pesanDirektori"), "Direktori belum siap. Fungsi daftar_karyawan_disetujui perlu dibuat di Supabase sebelum pengujian akhir.", "error");
+    console.error("Gagal memuat direktori karyawan:", error);
   }
 }
 

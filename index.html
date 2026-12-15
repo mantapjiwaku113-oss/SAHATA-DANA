@@ -2201,6 +2201,7 @@ async function ubahStatusPengajuan(id, statusBaru, tombol) {
 }
 
 async function catatPembayaranKasbon(id, tombol) {
+  // Pemeriksaan awal di antarmuka; izin sebenarnya tetap wajib diperiksa oleh RPC di server.
   if (
     profilSaatIni?.role !== "admin" ||
     profilSaatIni?.account_status !== "approved"
@@ -2221,36 +2222,74 @@ async function catatPembayaranKasbon(id, tombol) {
   if (!confirm("Catat pembayaran sebesar " + formatRupiah(jumlah) + "?")) return;
 
   tombol.disabled = true;
-  pesan($("pesanAdmin"), "Mencatat pembayaran...");
+  pesan($("pesanAdmin"), "Mengirim pencatatan pembayaran...", "");
 
+  let dataPembayaran;
   try {
-    const { data, error } = await supabaseClient.rpc("catat_pembayaran_kasbon", {
+    const hasil = await supabaseClient.rpc("catat_pembayaran_kasbon", {
       p_pengajuan_id: id,
       p_jumlah: jumlah
     });
 
-    if (error) throw error;
-    if (!data || typeof data !== "object") {
-      throw new Error("Hasil pembayaran tidak dapat dibaca. Muat ulang data sebelum mencoba lagi.");
+    if (hasil.error) {
+      // Jangan otomatis mencoba ulang: jika koneksi terputus, hasil di server mungkin perlu diperiksa.
+      pesan(
+        $("pesanAdmin"),
+        "Server belum mengonfirmasi pencatatan pembayaran: " + hasil.error.message +
+          ". Jangan catat ulang dulu. Periksa status dan Riwayat Pembayaran untuk memastikan apakah transaksi sudah masuk.",
+        "error"
+      );
+      tombol.disabled = false;
+      return;
     }
 
-    pesan(
-      $("pesanAdmin"),
-      "Pembayaran berhasil dicatat. Total dibayar: " +
-        formatRupiah(data.jumlah_dibayar) +
-        " · Sisa tagihan: " +
-        formatRupiah(data.sisa_tagihan) +
-        " · Status: " + data.status + ".",
-      "success"
-    );
-    await muatPengajuan();
-    await muatPanelAdmin();
+    dataPembayaran = hasil.data;
+    if (!dataPembayaran || typeof dataPembayaran !== "object") {
+      pesan(
+        $("pesanAdmin"),
+        "Server merespons, tetapi rincian pembayaran tidak terbaca. Jangan catat ulang dulu; periksa Riwayat Pembayaran.",
+        "error"
+      );
+      tombol.disabled = false;
+      return;
+    }
   } catch (error) {
     pesan(
       $("pesanAdmin"),
-      "Pembayaran gagal dicatat: " + error.message,
+      "Koneksi terputus saat menunggu konfirmasi pembayaran. Jangan catat ulang dulu. Periksa status dan Riwayat Pembayaran sebelum mencoba lagi.",
       "error"
     );
+    tombol.disabled = false;
+    return;
+  }
+
+  // RPC telah sukses. Kegagalan memuat ulang tampilan tidak boleh dilaporkan sebagai pembayaran gagal.
+  const rincian = [];
+  if (dataPembayaran.jumlah_dibayar !== undefined) {
+    rincian.push("Total dibayar: " + formatRupiah(dataPembayaran.jumlah_dibayar));
+  }
+  if (dataPembayaran.sisa_tagihan !== undefined) {
+    rincian.push("Sisa tagihan: " + formatRupiah(dataPembayaran.sisa_tagihan));
+  }
+  if (dataPembayaran.status) rincian.push("Status: " + dataPembayaran.status);
+
+  pesan(
+    $("pesanAdmin"),
+    "Pembayaran berhasil dicatat." + (rincian.length ? " " + rincian.join(" · ") + "." : " Silakan periksa Riwayat Pembayaran untuk melihat rinciannya."),
+    "success"
+  );
+
+  try {
+    await muatPengajuan();
+    await muatPanelAdmin();
+  } catch (errorMuat) {
+    // Transaksi sudah berhasil; minta pengguna memuat ulang tampilan, bukan mengulang pembayaran.
+    pesan(
+      $("pesanAdmin"),
+      "Pembayaran berhasil dicatat, tetapi tampilan belum berhasil diperbarui. Muat ulang halaman untuk melihat data terbaru. Jangan catat pembayaran yang sama lagi.",
+      "success"
+    );
+  } finally {
     tombol.disabled = false;
   }
 }

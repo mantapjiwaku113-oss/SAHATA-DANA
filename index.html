@@ -914,6 +914,23 @@ footer{letter-spacing:.25px}
         <div><h2>Panel Admin</h2><div class="sub">Kelola status pengajuan kasbon.</div></div>
         <button id="tombolTutupAdmin" class="secondary" type="button">Tutup panel</button>
       </div>
+      <section id="panelPengaturanBunga" class="finance-dashboard" aria-labelledby="judulPengaturanBunga">
+        <div class="panel-heading">
+          <div><h2 id="judulPengaturanBunga">Pengaturan Bunga Kasbon</h2><div class="sub">Atur persentase bunga satu kali untuk pengajuan kasbon baru. Perubahan ini tidak mengubah pengajuan yang sudah tersimpan.</div></div>
+        </div>
+        <form id="formPengaturanBunga">
+          <div class="field">
+            <label for="inputPersentaseBunga">Persentase bunga (%)</label>
+            <input id="inputPersentaseBunga" type="number" min="0" max="100" step="0.01" inputmode="decimal" required value="20" aria-describedby="bantuanPengaturanBunga">
+            <small id="bantuanPengaturanBunga" class="finance-note">Masukkan angka 0 sampai 100. Contoh: 20 berarti bunga 20% dari pokok kasbon.</small>
+          </div>
+          <div class="form-actions">
+            <button id="tombolSimpanPengaturanBunga" type="submit">Simpan Persentase Bunga</button>
+            <button id="tombolMuatPengaturanBunga" class="secondary" type="button">Muat Ulang</button>
+          </div>
+          <p id="pesanPengaturanBunga" class="notice" role="status" aria-live="polite">Pengaturan bunga akan dimuat saat panel admin dibuka.</p>
+        </form>
+      </section>
       <section id="dashboardKeuangan" class="finance-dashboard">
         <h2>Dashboard Keuangan</h2>
         <div class="sub">Ringkasan dihitung dari pengajuan kasbon yang dapat diakses admin. Filter tanggal memakai tanggal pengajuan.</div>
@@ -1030,6 +1047,7 @@ let modeAuth = "login";
 let penggunaSaatIni = null;
 // Nilai awal mengikuti ketentuan proyek; nilai aktif akan dibaca dari pengaturan Supabase setelah login.
 let persentaseBungaAktif = 20;
+let idBarisPengaturanBunga = null;
 let profilSaatIni = null;
 let pengajuanSaatIni = [];
 let profilKaryawanCache = [];
@@ -1332,15 +1350,16 @@ async function muatJumlahKaryawan() {
 
 
 async function muatPengaturanBunga() {
-  // Tetap memakai 20% bila tabel/kolom belum tersedia atau akses baca gagal.
+  // Nilai awal tetap 20% jika pengaturan belum tersedia.
   try {
     const { data, error } = await supabaseClient
       .from("pengaturan_aplikasi")
-      .select("bunga_persen")
+      .select("id, bunga_persen")
       .limit(1)
       .maybeSingle();
     if (!error && data && Number.isFinite(Number(data.bunga_persen)) && Number(data.bunga_persen) >= 0 && Number(data.bunga_persen) <= 100) {
       persentaseBungaAktif = Number(data.bunga_persen);
+      idBarisPengaturanBunga = data.id ?? null;
     }
   } catch (error) {
     console.warn("Pengaturan bunga belum dapat dibaca; menggunakan nilai awal 20%.", error);
@@ -1348,9 +1367,83 @@ async function muatPengaturanBunga() {
   perbaruiRincianKasbon();
 }
 
+async function muatPengaturanBungaAdmin() {
+  if (profilSaatIni?.role !== "admin") return;
+  const tombol = $("tombolSimpanPengaturanBunga");
+  if (tombol) tombol.disabled = true;
+  pesan($("pesanPengaturanBunga"), "Memuat pengaturan bunga...");
+  try {
+    const { data, error } = await supabaseClient
+      .from("pengaturan_aplikasi")
+      .select("id, bunga_persen")
+      .limit(1)
+      .maybeSingle();
+    if (error) throw error;
+    if (!data) {
+      idBarisPengaturanBunga = null;
+      $("inputPersentaseBunga").value = String(persentaseBungaAktif);
+      pesan($("pesanPengaturanBunga"), "Baris pengaturan belum tersedia di Supabase. Tambahkan satu baris pengaturan_aplikasi sebelum menyimpan persentase.", "error");
+      return;
+    }
+    if (!Number.isFinite(Number(data.bunga_persen)) || Number(data.bunga_persen) < 0 || Number(data.bunga_persen) > 100) {
+      throw new Error("Nilai bunga_persen di Supabase harus berupa angka antara 0 dan 100.");
+    }
+    idBarisPengaturanBunga = data.id ?? null;
+    persentaseBungaAktif = Number(data.bunga_persen);
+    $("inputPersentaseBunga").value = String(persentaseBungaAktif);
+    perbaruiRincianKasbon();
+    pesan($("pesanPengaturanBunga"), "Persentase bunga aktif: " + persentaseBungaAktif + "%.", "success");
+  } catch (error) {
+    pesan($("pesanPengaturanBunga"), "Pengaturan bunga belum dapat dimuat: " + error.message, "error");
+  } finally {
+    if (tombol) tombol.disabled = false;
+  }
+}
+
+async function simpanPengaturanBungaAdmin(event) {
+  event.preventDefault();
+  if (profilSaatIni?.role !== "admin") {
+    pesan($("pesanPengaturanBunga"), "Hanya admin yang boleh mengubah persentase bunga.", "error");
+    return;
+  }
+  const input = $("inputPersentaseBunga");
+  const nilai = Number(input.value);
+  if (input.value.trim() === "" || !Number.isFinite(nilai) || nilai < 0 || nilai > 100) {
+    pesan($("pesanPengaturanBunga"), "Persentase harus berupa angka antara 0 dan 100.", "error");
+    input.focus();
+    return;
+  }
+  if (!idBarisPengaturanBunga) {
+    await muatPengaturanBungaAdmin();
+    if (!idBarisPengaturanBunga) return;
+  }
+  const tombol = $("tombolSimpanPengaturanBunga");
+  tombol.disabled = true;
+  pesan($("pesanPengaturanBunga"), "Menyimpan persentase bunga...");
+  try {
+    const { data, error } = await supabaseClient
+      .from("pengaturan_aplikasi")
+      .update({ bunga_persen: nilai })
+      .eq("id", idBarisPengaturanBunga)
+      .select("id, bunga_persen")
+      .maybeSingle();
+    if (error) throw error;
+    if (!data) throw new Error("Tidak ada baris yang diperbarui. Periksa izin UPDATE/RLS untuk admin dan ID pengaturan.");
+    persentaseBungaAktif = Number(data.bunga_persen);
+    idBarisPengaturanBunga = data.id;
+    input.value = String(persentaseBungaAktif);
+    perbaruiRincianKasbon();
+    pesan($("pesanPengaturanBunga"), "Persentase bunga berhasil disimpan: " + persentaseBungaAktif + "%. Pengajuan baru akan memakai nilai ini jika aturan database menghitung bunga dari pengaturan aktif.", "success");
+  } catch (error) {
+    pesan($("pesanPengaturanBunga"), "Gagal menyimpan persentase bunga: " + error.message, "error");
+  } finally {
+    tombol.disabled = false;
+  }
+}
+
 function perbaruiRincianKasbon() {
   const pokok = Math.max(0, Number($("jumlah").value) || 0);
-  const bunga = Math.round(pokok * persentaseBungaAktif / 100);
+  const bunga = Math.round((pokok * persentaseBungaAktif / 100) * 100) / 100;
   $("nilaiBunga").textContent = formatRupiah(bunga);
   $("totalBayar").textContent = formatRupiah(pokok + bunga);
   if ($("labelPersentaseBunga")) $("labelPersentaseBunga").textContent = `Bunga (${persentaseBungaAktif}%)`;
@@ -1375,6 +1468,8 @@ $("tombolMuatUlang").addEventListener("click", async () => {
 $("tombolMuatDirektori").addEventListener("click", async () => {
   await muatDirektoriKaryawan();
 });
+$("formPengaturanBunga").addEventListener("submit", simpanPengaturanBungaAdmin);
+$("tombolMuatPengaturanBunga").addEventListener("click", muatPengaturanBungaAdmin);
 $("tombolTutupAdmin").addEventListener("click", () => {
   $("panelAdmin").hidden = true;
 });
@@ -1485,6 +1580,7 @@ async function muatPanelAdmin() {
       renderDaftarProfil(profilKaryawanCache);
     }
     await muatDaftarVerifikasiAdmin();
+    await muatPengaturanBungaAdmin();
     pesan($("pesanAdmin"), "Data admin berhasil dimuat.", "success");
   } catch (error) {
     $("daftarAdmin").innerHTML = '<div class="empty">Data admin tidak dapat dimuat.</div>';

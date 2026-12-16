@@ -866,7 +866,7 @@ footer{letter-spacing:.25px}
         <form id="formKasbon">
           <div class="field">
             <label for="nama">Nama karyawan</label>
-            <input id="nama" name="nama" required maxlength="100" placeholder="Masukkan nama karyawan">
+            <input id="nama" name="nama" required maxlength="100" placeholder="Nama sesuai profil akun" readonly aria-readonly="true">
           </div>
           <div class="field">
             <label for="jumlah">Jumlah kasbon (Rp)</label>
@@ -1465,8 +1465,13 @@ $("tombolSimpanBunga").addEventListener("click", simpanPengaturanBunga);
 
 $("jumlah").addEventListener("input", perbaruiRincianKasbon);
 $("bukaForm").addEventListener("click", () => {
+  if (!profilSaatIni?.full_name?.trim()) {
+    pesan($("pesanDashboard"), "Nama resmi akun belum tersedia. Hubungi admin sebelum mengajukan kasbon.", "error");
+    return;
+  }
+  $("nama").value = profilSaatIni.full_name.trim();
   $("areaForm").hidden = false;
-  $("nama").focus();
+  $("jumlah").focus();
 });
 $("batal").addEventListener("click", () => {
   $("formKasbon").reset();
@@ -1522,11 +1527,12 @@ $("formKasbon").addEventListener("submit", async event => {
     return;
   }
 
-  const nama = $("nama").value.trim();
+  const nama = String(profilSaatIni?.full_name || "").trim();
+  $("nama").value = nama;
   const jumlah = Number($("jumlah").value);
   const alasan = $("alasan").value.trim();
   if (!nama || !alasan) {
-    pesan($("pesanForm"), "Lengkapi nama karyawan dan alasan pengajuan.", "error");
+    pesan($("pesanForm"), "Nama resmi akun belum tersedia atau alasan pengajuan belum diisi.", "error");
     return;
   }
   if (!Number.isSafeInteger(jumlah) || jumlah < 1000 || jumlah % 1000 !== 0) {
@@ -1548,6 +1554,7 @@ $("formKasbon").addEventListener("submit", async event => {
     if (error) throw error;
 
     $("formKasbon").reset();
+    $("nama").value = String(profilSaatIni?.full_name || "").trim();
     $("areaForm").hidden = true;
     perbaruiRincianKasbon();
     pesan($("pesanDashboard"), "Pengajuan berhasil disimpan.", "success");

@@ -1754,21 +1754,29 @@ function exportLaporanCSV() {
   }
   const kolom = ["ID", "Tanggal Pengajuan", "Nama Karyawan", "Pokok Kasbon", "Bunga", "Total Tagihan", "Sudah Dibayar", "Sisa Tagihan", "Tanggal Jatuh Tempo", "Keuntungan Bunga Terealisasi", "Status"];
   const baris = [kolom];
+  // Rapikan presisi angka desimal JavaScript saat diekspor; tidak mengubah data database.
+  const angkaCSV = nilai => {
+    const angka = Number(nilai);
+    return Number.isFinite(angka) ? Number(angka.toFixed(2)) : 0;
+  };
   daftar.forEach(item => {
     const total = Number(item.total_bayar) || 0;
     const dibayar = Number(item.jumlah_dibayar) || 0;
     const sisa = item.status === "Dicairkan" ? Math.max(0, total - dibayar) : 0;
+    const bunga = Math.max(0, Number(item.jumlah_bunga) || 0);
+    const pokok = Math.max(0, Number(item.jumlah_kasbon) || 0);
+    const keuntungan = Math.min(bunga, Math.max(0, dibayar - pokok));
     baris.push([
       item.id,
       item.tanggal_pengajuan ? new Date(item.tanggal_pengajuan).toLocaleString("id-ID") : "",
       item.nama_karyawan || "",
-      Number(item.jumlah_kasbon) || 0,
-      Number(item.jumlah_bunga) || 0,
-      total,
-      dibayar,
-      sisa,
+      angkaCSV(pokok),
+      angkaCSV(bunga),
+      angkaCSV(total),
+      angkaCSV(dibayar),
+      angkaCSV(sisa),
       item.tanggal_jatuh_tempo || "",
-      Math.min(Math.max(0, Number(item.jumlah_bunga) || 0), Math.max(0, dibayar - (Number(item.jumlah_kasbon) || 0))),
+      angkaCSV(keuntungan),
       item.status || ""
     ]);
   });

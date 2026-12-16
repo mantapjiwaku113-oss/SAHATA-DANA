@@ -66,6 +66,9 @@ hr{border:0;border-top:1px solid var(--line);margin:22px 0}
 
 .finance-dashboard{margin:8px 0 24px;padding:18px;background:#f8faf7;border:1px solid var(--line);border-radius:12px}
 .finance-dashboard .cards{margin-top:14px;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.finance-dashboard .card .number{overflow-wrap:anywhere}
+@media(max-width:760px){.finance-dashboard .cards{grid-template-columns:repeat(2,minmax(0,1fr))}.finance-filters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:480px){.finance-dashboard .cards,.finance-filters{grid-template-columns:1fr}}
 .finance-dashboard .card{padding:16px}
 .finance-dashboard .number{font-size:20px;margin-top:10px}
 .finance-filters{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:18px 0 12px}
@@ -938,6 +941,9 @@ footer{letter-spacing:.25px}
           <div class="card"><div class="label">Menunggu persetujuan</div><div class="number" id="laporanMenunggu">0</div></div>
           <div class="card"><div class="label">Kasbon berjalan</div><div class="number" id="laporanBerjalan">0</div></div>
           <div class="card"><div class="label">Kasbon lunas</div><div class="number" id="laporanLunas">0</div></div>
+          <div class="card"><div class="label">Keuntungan bunga terealisasi</div><div class="number" id="laporanKeuntungan">Rp0</div></div>
+          <div class="card"><div class="label">Arus kas bersih</div><div class="number" id="laporanArusKas">Rp0</div></div>
+          <div class="card"><div class="label">Pokok kasbon keluar</div><div class="number" id="laporanPokokKeluar">Rp0</div></div>
         </div>
         <section class="finance-visual-status" aria-label="Grafik distribusi status kasbon">
           <div class="visual-status-heading">
@@ -964,8 +970,8 @@ footer{letter-spacing:.25px}
         <p id="pesanLaporan" class="finance-note" role="status" aria-live="polite">Menyiapkan laporan...</p>
         <div class="finance-table-wrap">
           <table class="finance-table">
-            <thead><tr><th>ID</th><th>Tanggal pengajuan</th><th>Nama karyawan</th><th>Pokok</th><th>Bunga</th><th>Total tagihan</th><th>Sudah dibayar</th><th>Sisa</th><th>Status</th></tr></thead>
-            <tbody id="isiTabelLaporan"><tr><td colspan="9">Memuat laporan...</td></tr></tbody>
+            <thead><tr><th>ID</th><th>Tanggal pengajuan</th><th>Nama karyawan</th><th>Pokok</th><th>Bunga</th><th>Total tagihan</th><th>Sudah dibayar</th><th>Sisa</th><th>Jatuh tempo</th><th>Status</th></tr></thead>
+            <tbody id="isiTabelLaporan"><tr><td colspan="10">Memuat laporan...</td></tr></tbody>
           </table>
         </div>
         <p class="finance-note">Catatan: angka pembayaran dan sisa tagihan mengikuti data akumulasi pada setiap pengajuan. Riwayat transaksi per cicilan tetap tersedia melalui tombol Riwayat Pembayaran.</p>
@@ -1207,7 +1213,7 @@ async function muatPengajuan() {
   try {
     let query = supabaseClient
       .from("pengajuan_kasbon")
-      .select("id, user_id, nama_karyawan, jumlah_kasbon, alasan, status, tanggal_pengajuan, bunga_persen, jumlah_bunga, total_bayar, jumlah_dibayar, tanggal_pencairan, tanggal_pelunasan")
+      .select("id, user_id, nama_karyawan, jumlah_kasbon, alasan, status, tanggal_pengajuan, bunga_persen, jumlah_bunga, total_bayar, jumlah_dibayar, tanggal_pencairan, tanggal_pelunasan, tanggal_jatuh_tempo")
       .order("tanggal_pengajuan", { ascending: false });
 
     // Pembatasan di query untuk tampilan; RLS Supabase tetap wajib menjadi pengaman utama.
@@ -1240,6 +1246,35 @@ async function muatPengajuan() {
   } finally {
     sedangMemuat = false;
   }
+}
+
+function formatTanggalID(nilai) {
+  if (!nilai) return "-";
+  const tanggal = new Date(String(nilai).length === 10 ? nilai + "T00:00:00" : nilai);
+  return Number.isNaN(tanggal.getTime()) ? "-" : tanggal.toLocaleDateString("id-ID", { day: "2-digit", month: "short", year: "numeric" });
+}
+
+function statusPengingatJatuhTempo(item) {
+  if (item.status !== "Dicairkan" || !item.tanggal_jatuh_tempo || Number(item.jumlah_dibayar || 0) >= Number(item.total_bayar || 0)) return "";
+  const hariIni = new Date(); hariIni.setHours(0,0,0,0);
+  const selisih = Math.ceil((new Date(item.tanggal_jatuh_tempo + "T00:00:00") - hariIni) / 86400000);
+  if (selisih < 0) return "TERLAMBAT " + Math.abs(selisih) + " hari (jatuh tempo " + formatTanggalID(item.tanggal_jatuh_tempo) + ")";
+  if (selisih === 0) return "JATUH TEMPO HARI INI";
+  if (selisih <= 7) return "Jatuh tempo " + formatTanggalID(item.tanggal_jatuh_tempo) + " · " + selisih + " hari lagi";
+  return "Jatuh tempo " + formatTanggalID(item.tanggal_jatuh_tempo);
+}
+
+function tambahkanInfoJatuhTempo(baris, item) {
+  const info = statusPengingatJatuhTempo(item);
+  if (!info) return;
+  const el = document.createElement("div");
+  el.className = "request-meta";
+  el.style.marginTop = "8px";
+  el.style.fontWeight = "700";
+  el.style.color = info.startsWith("TERLAMBAT") || info.includes("HARI INI") ? "#b42318" : info.includes("hari lagi") ? "#9a6700" : "#176b45";
+  el.textContent = "Pengingat pembayaran: " + info;
+  el.setAttribute("role", "status");
+  baris.appendChild(el);
 }
 
 function renderPengajuanDashboard() {
@@ -1277,6 +1312,7 @@ function renderPengajuanDashboard() {
     status.textContent = item.status || "Status tidak tersedia";
 
     baris.append(judul, rincian, tanggal, status);
+    tambahkanInfoJatuhTempo(baris, item);
 
     const totalBayarItem = Number(item.total_bayar || 0);
     const sudahDibayarItem = Number(item.jumlah_dibayar || 0);
@@ -1532,7 +1568,7 @@ async function muatPanelAdmin() {
   try {
     const { data: pengajuan, error: errPengajuan } = await supabaseClient
       .from("pengajuan_kasbon")
-      .select("id, user_id, nama_karyawan, jumlah_kasbon, alasan, status, tanggal_pengajuan, bunga_persen, jumlah_bunga, total_bayar, jumlah_dibayar, tanggal_pencairan, tanggal_pelunasan")
+      .select("id, user_id, nama_karyawan, jumlah_kasbon, alasan, status, tanggal_pengajuan, bunga_persen, jumlah_bunga, total_bayar, jumlah_dibayar, tanggal_pencairan, tanggal_pelunasan, tanggal_jatuh_tempo")
       .order("tanggal_pengajuan", { ascending: false });
     if (errPengajuan) throw errPengajuan;
     dataLaporanKasbon = pengajuan || [];
@@ -1655,6 +1691,15 @@ function renderDashboardKeuangan() {
   const menunggu = daftar.filter(item => item.status === "Menunggu Persetujuan").length;
   const berjalan = daftar.filter(item => item.status === "Dicairkan").length;
   const lunas = daftar.filter(item => item.status === "Lunas").length;
+  const pokokKeluar = sudahDicairkan.reduce((total, item) => total + (Number(item.jumlah_kasbon) || 0), 0);
+  // Keuntungan terealisasi dihitung setelah pokok yang dipinjamkan tertutup oleh pembayaran.
+  const keuntunganTerealisasi = sudahDicairkan.reduce((total, item) => {
+    const dibayar = Math.max(0, Number(item.jumlah_dibayar) || 0);
+    const pokok = Math.max(0, Number(item.jumlah_kasbon) || 0);
+    const bunga = Math.max(0, Number(item.jumlah_bunga) || 0);
+    return total + Math.min(bunga, Math.max(0, dibayar - pokok));
+  }, 0);
+  const arusKasBersih = pembayaranDiterima - pokokKeluar;
 
   $("laporanPokokDicairkan").textContent = formatRupiah(pokokDicairkan);
   $("laporanPembayaranDiterima").textContent = formatRupiah(pembayaranDiterima);
@@ -1662,6 +1707,9 @@ function renderDashboardKeuangan() {
   $("laporanMenunggu").textContent = String(menunggu);
   $("laporanBerjalan").textContent = String(berjalan);
   $("laporanLunas").textContent = String(lunas);
+  $("laporanKeuntungan").textContent = formatRupiah(keuntunganTerealisasi);
+  $("laporanArusKas").textContent = formatRupiah(arusKasBersih);
+  $("laporanPokokKeluar").textContent = formatRupiah(pokokKeluar);
   renderGrafikStatusKasbon(daftar);
 
   const isi = $("isiTabelLaporan");
@@ -1669,7 +1717,7 @@ function renderDashboardKeuangan() {
   if (!daftar.length) {
     const barisKosong = document.createElement("tr");
     const selKosong = buatSelTabel("Tidak ada pengajuan yang sesuai dengan filter.");
-    selKosong.colSpan = 9;
+    selKosong.colSpan = 10;
     barisKosong.appendChild(selKosong);
     isi.appendChild(barisKosong);
   } else {
@@ -1688,13 +1736,14 @@ function renderDashboardKeuangan() {
         buatSelTabel(formatRupiah(total), "money"),
         buatSelTabel(formatRupiah(dibayar), "money"),
         buatSelTabel(formatRupiah(sisa), "money"),
+        buatSelTabel(item.tanggal_jatuh_tempo ? formatTanggalID(item.tanggal_jatuh_tempo) : "-"),
         buatSelTabel(item.status || "-")
       );
       isi.appendChild(baris);
     });
   }
 
-  $("pesanLaporan").textContent = "Menampilkan " + daftar.length + " dari " + dataLaporanKasbon.length + " pengajuan. Periode filter berdasarkan tanggal pengajuan.";
+  $("pesanLaporan").textContent = "Menampilkan " + daftar.length + " dari " + dataLaporanKasbon.length + " pengajuan. Filter periode memakai tanggal pengajuan. Keuntungan terealisasi dihitung setelah pokok kembali; arus kas bersih = pembayaran diterima − pokok dicairkan.";
 }
 
 function exportLaporanCSV() {
@@ -1703,7 +1752,7 @@ function exportLaporanCSV() {
     $("pesanLaporan").textContent = "Tidak ada data untuk diekspor. Ubah atau reset filter terlebih dahulu.";
     return;
   }
-  const kolom = ["ID", "Tanggal Pengajuan", "Nama Karyawan", "Pokok Kasbon", "Bunga", "Total Tagihan", "Sudah Dibayar", "Sisa Tagihan", "Status"];
+  const kolom = ["ID", "Tanggal Pengajuan", "Nama Karyawan", "Pokok Kasbon", "Bunga", "Total Tagihan", "Sudah Dibayar", "Sisa Tagihan", "Tanggal Jatuh Tempo", "Keuntungan Bunga Terealisasi", "Status"];
   const baris = [kolom];
   daftar.forEach(item => {
     const total = Number(item.total_bayar) || 0;
@@ -1718,6 +1767,8 @@ function exportLaporanCSV() {
       total,
       dibayar,
       sisa,
+      item.tanggal_jatuh_tempo || "",
+      Math.min(Math.max(0, Number(item.jumlah_bunga) || 0), Math.max(0, dibayar - (Number(item.jumlah_kasbon) || 0))),
       item.status || ""
     ]);
   });
@@ -1906,6 +1957,7 @@ function renderDaftarAdmin(items) {
     status.className = "status " + kelasStatus(item.status);
     status.textContent = item.status || "Status tidak tersedia";
     baris.append(judul, rincian, tanggal, status);
+    tambahkanInfoJatuhTempo(baris, item);
 
     const pembayaran = document.createElement("div");
     pembayaran.className = "request-meta";
@@ -2130,7 +2182,8 @@ async function ubahStatusPengajuan(id, statusBaru, tombol) {
     konfirmasi = "Tolak pengajuan kasbon ini?";
   } else if (statusBaru === "Dicairkan") {
     konfirmasi = "Pastikan uang kasbon benar-benar sudah diberikan. Tandai Dicairkan?";
-    perubahan.tanggal_pencairan = new Date().toISOString();
+    const waktuPencairan = new Date();
+    perubahan.tanggal_pencairan = waktuPencairan.toISOString();
   } else {
     alert("Status pengajuan tidak dikenal.");
     return;
@@ -2226,6 +2279,16 @@ async function catatPembayaranKasbon(id, tombol) {
   }
 }
 
+function cetakBuktiPembayaranPDF(pengajuan, transaksi, nomor) {
+  const tanggal = transaksi.tanggal_pembayaran ? new Date(transaksi.tanggal_pembayaran).toLocaleString("id-ID") : "Tidak tersedia";
+  const escapeHTML = nilai => String(nilai ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+  const isi = `<!doctype html><html lang="id"><head><meta charset="utf-8"><title>Bukti Pembayaran SAHATA DANA</title><style>body{font-family:Arial,sans-serif;color:#18271e;margin:32px}header{border-bottom:3px solid #b8964e;padding-bottom:14px;margin-bottom:24px}h1{font-size:22px;margin:0;color:#174d36}p{line-height:1.5}.box{border:1px solid #d9e2da;border-radius:10px;padding:18px}.row{display:flex;justify-content:space-between;gap:18px;padding:10px 0;border-bottom:1px solid #e8ece8}.row:last-child{border:0}.amount{font-size:22px;font-weight:bold;color:#174d36}.foot{margin-top:30px;color:#66736a;font-size:12px}@media print{button{display:none}body{margin:15mm}}</style></head><body><header><h1>SAHATA DANA</h1><div>POWER LUMBANBATU · Bukti Pembayaran Kasbon</div></header><div class="box"><div class="row"><span>Nomor bukti</span><strong>SD-${escapeHTML(pengajuan.id)}-${escapeHTML(transaksi.id || nomor)}</strong></div><div class="row"><span>Nama karyawan</span><strong>${escapeHTML(pengajuan.nama_karyawan || "-")}</strong></div><div class="row"><span>ID pengajuan</span><strong>${escapeHTML(pengajuan.id)}</strong></div><div class="row"><span>Tanggal pembayaran</span><strong>${escapeHTML(tanggal)}</strong></div><div class="row"><span>Nominal diterima</span><strong class="amount">${escapeHTML(formatRupiah(transaksi.jumlah_pembayaran))}</strong></div><div class="row"><span>Status kasbon</span><strong>${escapeHTML(pengajuan.status || "Dicairkan")}</strong></div><div class="row"><span>Total tagihan</span><strong>${escapeHTML(formatRupiah(pengajuan.total_bayar))}</strong></div><div class="row"><span>Total dibayar tercatat</span><strong>${escapeHTML(formatRupiah(pengajuan.jumlah_dibayar))}</strong></div><div class="row"><span>Sisa tagihan</span><strong>${escapeHTML(formatRupiah(Math.max(0, Number(pengajuan.total_bayar || 0)-Number(pengajuan.jumlah_dibayar || 0))))}</strong></div>${transaksi.catatan ? `<p>Catatan: ${escapeHTML(transaksi.catatan)}</p>` : ""}</div><p class="foot">Dokumen ini dibuat dari data pembayaran yang tercatat pada SAHATA DANA. Simpan sebagai PDF melalui dialog cetak browser.</p><button onclick="window.print()">Cetak / Simpan sebagai PDF</button><script>window.addEventListener('load',()=>setTimeout(()=>window.print(),300));<\/script></body></html>`;
+  const jendela = window.open("", "_blank", "width=850,height=700");
+  if (!jendela) { alert("Pop-up diblokir browser. Izinkan pop-up untuk SAHATA DANA, lalu coba lagi."); return; }
+  jendela.opener = null;
+  jendela.document.open(); jendela.document.write(isi); jendela.document.close();
+}
+
 async function toggleRiwayatPembayaran(pengajuanId, wadah, tombol) {
   // Karyawan hanya boleh membuka riwayat dari pengajuan yang sudah dimuat sebagai miliknya.
   const pengajuanInduk = pengajuanSaatIni.find(item => String(item.id) === String(pengajuanId));
@@ -2294,7 +2357,24 @@ async function toggleRiwayatPembayaran(pengajuanId, wadah, tombol) {
         catatan.textContent = item.catatan;
         barisRiwayat.appendChild(catatan);
       }
-
+      if (!ringkasanLama) {
+        const bukti = document.createElement("button");
+        bukti.type = "button";
+        bukti.className = "small secondary";
+        bukti.style.marginTop = "8px";
+        bukti.textContent = "Buat Bukti Pembayaran PDF";
+        bukti.addEventListener("click", () => {
+          const induk = pengajuanSaatIni.find(row => String(row.id) === String(pengajuanId)) || dataLaporanKasbon.find(row => String(row.id) === String(pengajuanId));
+          if (!induk) { alert("Data pengajuan tidak ditemukan. Muat ulang dashboard lalu coba lagi."); return; }
+          cetakBuktiPembayaranPDF(induk, item, index + 1);
+        });
+        barisRiwayat.appendChild(bukti);
+      } else {
+        const infoLama = document.createElement("div");
+        infoLama.className = "request-meta";
+        infoLama.textContent = "Bukti PDF per transaksi tidak tersedia untuk ringkasan pembayaran lama.";
+        barisRiwayat.appendChild(infoLama);
+      }
       isi.appendChild(barisRiwayat);
     });
   } catch (error) {

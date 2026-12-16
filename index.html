@@ -871,9 +871,9 @@ footer{letter-spacing:.25px}
             <small style="display:block;margin-top:7px;color:#687064">Nominal harus kelipatan Rp1.000, misalnya 1.000.000 atau 2.500.000.</small>
           </div>
           <div class="field" style="background:#f4f6ef;padding:15px;border-radius:10px">
-            <div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:10px"><span id="labelPersentaseBunga">Bunga (20%)</span><strong id="nilaiBunga">Rp 0</strong></div>
+            <div style="display:flex;justify-content:space-between;gap:10px;margin-bottom:10px"><span id="labelBungaPreview">Bunga (20%)</span><strong id="nilaiBunga">Rp 0</strong></div>
             <div style="display:flex;justify-content:space-between;gap:10px;border-top:1px solid #dfe4d8;padding-top:10px"><span>Total yang harus dibayar</span><strong id="totalBayar" style="color:var(--green2)">Rp 0</strong></div>
-            <small id="keteranganBunga" style="display:block;margin-top:10px;color:#687064">Bunga dihitung satu kali sebesar 20% dari pokok kasbon.</small>
+            <small id="keteranganBungaPreview" style="display:block;margin-top:10px;color:#687064">Bunga dihitung satu kali mengikuti persentase yang ditetapkan admin.</small>
           </div>
           <div class="field">
             <label for="alasan">Alasan pengajuan</label>
@@ -914,22 +914,19 @@ footer{letter-spacing:.25px}
         <div><h2>Panel Admin</h2><div class="sub">Kelola status pengajuan kasbon.</div></div>
         <button id="tombolTutupAdmin" class="secondary" type="button">Tutup panel</button>
       </div>
-      <section id="panelPengaturanBunga" class="finance-dashboard" aria-labelledby="judulPengaturanBunga">
+      <section class="panel" style="margin-bottom:18px">
         <div class="panel-heading">
-          <div><h2 id="judulPengaturanBunga">Pengaturan Bunga Kasbon</h2><div class="sub">Atur persentase bunga satu kali untuk pengajuan kasbon baru. Perubahan ini tidak mengubah pengajuan yang sudah tersimpan.</div></div>
+          <div><h2>Pengaturan Bunga Kasbon</h2><div class="sub">Persentase bunga satu kali dari pokok kasbon. Hanya admin aktif yang dapat mengubahnya.</div></div>
         </div>
-        <form id="formPengaturanBunga">
-          <div class="field">
-            <label for="inputPersentaseBunga">Persentase bunga (%)</label>
-            <input id="inputPersentaseBunga" type="number" min="0" max="100" step="0.01" inputmode="decimal" required value="20" aria-describedby="bantuanPengaturanBunga">
-            <small id="bantuanPengaturanBunga" class="finance-note">Masukkan angka 0 sampai 100. Contoh: 20 berarti bunga 20% dari pokok kasbon.</small>
-          </div>
-          <div class="form-actions">
-            <button id="tombolSimpanPengaturanBunga" type="submit">Simpan Persentase Bunga</button>
-            <button id="tombolMuatPengaturanBunga" class="secondary" type="button">Muat Ulang</button>
-          </div>
-          <p id="pesanPengaturanBunga" class="notice" role="status" aria-live="polite">Pengaturan bunga akan dimuat saat panel admin dibuka.</p>
-        </form>
+        <div class="field">
+          <label for="inputBungaAdmin">Persentase bunga (%)</label>
+          <input id="inputBungaAdmin" type="number" min="0" max="100" step="0.25" value="20" inputmode="decimal" style="max-width:240px">
+          <small style="display:block;margin-top:7px">Rentang yang diizinkan: 0% sampai 100%. Perubahan berlaku untuk pengajuan baru; nilai pengajuan lama tetap mengikuti data yang tersimpan pada masing-masing pengajuan.</small>
+        </div>
+        <div class="form-actions">
+          <button id="tombolSimpanBunga" type="button">Simpan Pengaturan Bunga</button>
+        </div>
+        <p id="pesanPengaturanBunga" class="notice" role="status" aria-live="polite"></p>
       </section>
       <section id="dashboardKeuangan" class="finance-dashboard">
         <h2>Dashboard Keuangan</h2>
@@ -1045,15 +1042,13 @@ const formatRupiah = angka => new Intl.NumberFormat("id-ID", {
 
 let modeAuth = "login";
 let penggunaSaatIni = null;
-// Nilai awal mengikuti ketentuan proyek; nilai aktif akan dibaca dari pengaturan Supabase setelah login.
-let persentaseBungaAktif = 20;
-let idBarisPengaturanBunga = null;
 let profilSaatIni = null;
 let pengajuanSaatIni = [];
 let profilKaryawanCache = [];
 let direktoriKaryawan = [];
 let dataLaporanKasbon = [];
 let dataLaporanTerfilter = [];
+let bungaPersenAktif = 20;
 let sedangMemuat = false;
 let urlFotoProfilSaya = null;
 let efekSuaraAktif = true;
@@ -1154,10 +1149,15 @@ async function muatDirektoriKaryawan() {
   pesan($("pesanDirektori"), "Memuat profil karyawan...");
   wadah.replaceChildren();
   try {
-    // Direktori mengambil hanya kolom aman melalui RPC, bukan membaca tabel profiles secara langsung.
-    const { data, error } = await supabaseClient.rpc("daftar_karyawan_disetujui");
+    const { data, error } = await supabaseClient
+      .from("profiles")
+      .select("id, full_name, role, account_status, created_at")
+      .eq("role", "employee")
+      .eq("account_status", "approved")
+      .neq("id", penggunaSaatIni.id)
+      .order("full_name", { ascending: true });
     if (error) throw error;
-    direktoriKaryawan = (Array.isArray(data) ? data : []).filter(p => p && p.id && p.id !== penggunaSaatIni.id);
+    direktoriKaryawan = (Array.isArray(data) ? data : []).filter(p => p.id !== penggunaSaatIni.id && p.role === "employee" && p.account_status === "approved");
     wadah.replaceChildren();
     if (!direktoriKaryawan.length) {
       wadah.innerHTML = '<div class="empty">Belum ada profil karyawan lain yang disetujui.</div>';
@@ -1172,16 +1172,15 @@ async function muatDirektoriKaryawan() {
       nama.textContent = profil.full_name || "Karyawan";
       const detail = document.createElement("div");
       detail.className = "request-meta";
-      detail.textContent = "Karyawan · Disetujui";
+      detail.textContent = "Akun karyawan · Disetujui";
       kartu.append(nama, detail);
       wadah.appendChild(kartu);
     });
-    pesan($("pesanDirektori"), "Menampilkan " + direktoriKaryawan.length + " profil karyawan. Informasi pengajuan, pembayaran, dan foto profil tidak termasuk dalam direktori.", "success");
+    pesan($("pesanDirektori"), "Menampilkan " + direktoriKaryawan.length + " profil karyawan. Informasi pengajuan dan pembayaran tidak termasuk dalam direktori.", "success");
   } catch (error) {
     direktoriKaryawan = [];
     wadah.innerHTML = '<div class="empty">Direktori profil belum dapat dimuat.</div>';
-    pesan($("pesanDirektori"), "Direktori gagal dimuat. Tekan Muat ulang untuk mencoba lagi. Jika masalah berlanjut, periksa konfigurasi Supabase.", "error");
-    console.error("Gagal memuat direktori karyawan:", error);
+    pesan($("pesanDirektori"), "Gagal memuat direktori: " + error.message + ". Periksa kebijakan SELECT pada tabel profiles di Supabase.", "error");
   }
 }
 
@@ -1349,106 +1348,79 @@ async function muatJumlahKaryawan() {
 }
 
 
-async function muatPengaturanBunga() {
-  // Nilai awal tetap 20% jika pengaturan belum tersedia.
-  try {
-    const { data, error } = await supabaseClient
-      .from("pengaturan_aplikasi")
-      .select("id, bunga_persen")
-      .limit(1)
-      .maybeSingle();
-    if (!error && data && Number.isFinite(Number(data.bunga_persen)) && Number(data.bunga_persen) >= 0 && Number(data.bunga_persen) <= 100) {
-      persentaseBungaAktif = Number(data.bunga_persen);
-      idBarisPengaturanBunga = data.id ?? null;
-    }
-  } catch (error) {
-    console.warn("Pengaturan bunga belum dapat dibaca; menggunakan nilai awal 20%.", error);
-  }
-  perbaruiRincianKasbon();
+function perbaruiRincianKasbon() {
+  const pokok = Math.max(0, Number($("jumlah").value) || 0);
+  const bunga = Math.round((pokok * bungaPersenAktif / 100) * 100) / 100;
+  const label = $("labelBungaPreview");
+  const keterangan = $("keteranganBungaPreview");
+  if (label) label.textContent = "Bunga (" + bungaPersenAktif + "%)";
+  if (keterangan) keterangan.textContent = "Bunga dihitung satu kali sebesar " + bungaPersenAktif + "% dari pokok kasbon.";
+  $("nilaiBunga").textContent = formatRupiah(bunga);
+  $("totalBayar").textContent = formatRupiah(pokok + bunga);
 }
 
-async function muatPengaturanBungaAdmin() {
-  if (profilSaatIni?.role !== "admin") return;
-  const tombol = $("tombolSimpanPengaturanBunga");
-  if (tombol) tombol.disabled = true;
-  pesan($("pesanPengaturanBunga"), "Memuat pengaturan bunga...");
+async function muatPengaturanBunga() {
   try {
     const { data, error } = await supabaseClient
       .from("pengaturan_aplikasi")
       .select("id, bunga_persen")
-      .limit(1)
+      .eq("id", 1)
       .maybeSingle();
     if (error) throw error;
-    if (!data) {
-      idBarisPengaturanBunga = null;
-      $("inputPersentaseBunga").value = String(persentaseBungaAktif);
-      pesan($("pesanPengaturanBunga"), "Baris pengaturan belum tersedia di Supabase. Tambahkan satu baris pengaturan_aplikasi sebelum menyimpan persentase.", "error");
-      return;
+    const nilai = Number(data?.bunga_persen);
+    if (Number.isFinite(nilai) && nilai >= 0 && nilai <= 100) {
+      bungaPersenAktif = nilai;
     }
-    if (!Number.isFinite(Number(data.bunga_persen)) || Number(data.bunga_persen) < 0 || Number(data.bunga_persen) > 100) {
-      throw new Error("Nilai bunga_persen di Supabase harus berupa angka antara 0 dan 100.");
-    }
-    idBarisPengaturanBunga = data.id ?? null;
-    persentaseBungaAktif = Number(data.bunga_persen);
-    $("inputPersentaseBunga").value = String(persentaseBungaAktif);
+    if ($("inputBungaAdmin")) $("inputBungaAdmin").value = String(bungaPersenAktif);
     perbaruiRincianKasbon();
-    pesan($("pesanPengaturanBunga"), "Persentase bunga aktif: " + persentaseBungaAktif + "%.", "success");
+    return true;
   } catch (error) {
-    pesan($("pesanPengaturanBunga"), "Pengaturan bunga belum dapat dimuat: " + error.message, "error");
-  } finally {
-    if (tombol) tombol.disabled = false;
+    console.error("Pengaturan bunga tidak dapat dimuat:", error);
+    if ($("pesanPengaturanBunga") && profilSaatIni?.role === "admin") {
+      pesan($("pesanPengaturanBunga"), "Pengaturan bunga belum dapat dimuat dari Supabase: " + error.message, "error");
+    }
+    // Fallback hanya untuk tampilan; trigger database tetap menjadi sumber perhitungan saat pengajuan disimpan.
+    perbaruiRincianKasbon();
+    return false;
   }
 }
 
-async function simpanPengaturanBungaAdmin(event) {
-  event.preventDefault();
-  if (profilSaatIni?.role !== "admin") {
-    pesan($("pesanPengaturanBunga"), "Hanya admin yang boleh mengubah persentase bunga.", "error");
+async function simpanPengaturanBunga() {
+  if (profilSaatIni?.role !== "admin" || profilSaatIni?.account_status !== "approved") {
+    pesan($("pesanPengaturanBunga"), "Hanya admin aktif yang dapat mengubah pengaturan bunga.", "error");
     return;
   }
-  const input = $("inputPersentaseBunga");
+  const input = $("inputBungaAdmin");
   const nilai = Number(input.value);
-  if (input.value.trim() === "" || !Number.isFinite(nilai) || nilai < 0 || nilai > 100) {
-    pesan($("pesanPengaturanBunga"), "Persentase harus berupa angka antara 0 dan 100.", "error");
+  if (!Number.isFinite(nilai) || nilai < 0 || nilai > 100) {
+    pesan($("pesanPengaturanBunga"), "Masukkan bunga antara 0% dan 100%.", "error");
     input.focus();
     return;
   }
-  if (!idBarisPengaturanBunga) {
-    await muatPengaturanBungaAdmin();
-    if (!idBarisPengaturanBunga) return;
-  }
-  const tombol = $("tombolSimpanPengaturanBunga");
+  const tombol = $("tombolSimpanBunga");
   tombol.disabled = true;
-  pesan($("pesanPengaturanBunga"), "Menyimpan persentase bunga...");
+  pesan($("pesanPengaturanBunga"), "Menyimpan pengaturan bunga...");
   try {
     const { data, error } = await supabaseClient
       .from("pengaturan_aplikasi")
       .update({ bunga_persen: nilai })
-      .eq("id", idBarisPengaturanBunga)
+      .eq("id", 1)
       .select("id, bunga_persen")
       .maybeSingle();
     if (error) throw error;
-    if (!data) throw new Error("Tidak ada baris yang diperbarui. Periksa izin UPDATE/RLS untuk admin dan ID pengaturan.");
-    persentaseBungaAktif = Number(data.bunga_persen);
-    idBarisPengaturanBunga = data.id;
-    input.value = String(persentaseBungaAktif);
+    if (!data) throw new Error("Pengaturan tidak diperbarui. Pastikan baris id 1 tersedia dan kebijakan UPDATE admin aktif.");
+    bungaPersenAktif = Number(data.bunga_persen);
+    input.value = String(bungaPersenAktif);
     perbaruiRincianKasbon();
-    pesan($("pesanPengaturanBunga"), "Persentase bunga berhasil disimpan: " + persentaseBungaAktif + "%. Pengajuan baru akan memakai nilai ini jika aturan database menghitung bunga dari pengaturan aktif.", "success");
+    pesan($("pesanPengaturanBunga"), "Pengaturan bunga berhasil disimpan: " + bungaPersenAktif + "%. Berlaku untuk pengajuan baru.", "success");
   } catch (error) {
-    pesan($("pesanPengaturanBunga"), "Gagal menyimpan persentase bunga: " + error.message, "error");
+    pesan($("pesanPengaturanBunga"), "Gagal menyimpan pengaturan bunga: " + error.message, "error");
   } finally {
     tombol.disabled = false;
   }
 }
 
-function perbaruiRincianKasbon() {
-  const pokok = Math.max(0, Number($("jumlah").value) || 0);
-  const bunga = Math.round((pokok * persentaseBungaAktif / 100) * 100) / 100;
-  $("nilaiBunga").textContent = formatRupiah(bunga);
-  $("totalBayar").textContent = formatRupiah(pokok + bunga);
-  if ($("labelPersentaseBunga")) $("labelPersentaseBunga").textContent = `Bunga (${persentaseBungaAktif}%)`;
-  if ($("keteranganBunga")) $("keteranganBunga").textContent = `Bunga dihitung satu kali sebesar ${persentaseBungaAktif}% dari pokok kasbon.`;
-}
+$("tombolSimpanBunga").addEventListener("click", simpanPengaturanBunga);
 
 $("jumlah").addEventListener("input", perbaruiRincianKasbon);
 $("bukaForm").addEventListener("click", () => {
@@ -1465,11 +1437,6 @@ $("tombolMuatUlang").addEventListener("click", async () => {
   await muatPengajuan();
   if (profilSaatIni?.role === "admin" && !$("panelAdmin").hidden) await muatPanelAdmin();
 });
-$("tombolMuatDirektori").addEventListener("click", async () => {
-  await muatDirektoriKaryawan();
-});
-$("formPengaturanBunga").addEventListener("submit", simpanPengaturanBungaAdmin);
-$("tombolMuatPengaturanBunga").addEventListener("click", muatPengaturanBungaAdmin);
 $("tombolTutupAdmin").addEventListener("click", () => {
   $("panelAdmin").hidden = true;
 });
@@ -1580,7 +1547,6 @@ async function muatPanelAdmin() {
       renderDaftarProfil(profilKaryawanCache);
     }
     await muatDaftarVerifikasiAdmin();
-    await muatPengaturanBungaAdmin();
     pesan($("pesanAdmin"), "Data admin berhasil dimuat.", "success");
   } catch (error) {
     $("daftarAdmin").innerHTML = '<div class="empty">Data admin tidak dapat dimuat.</div>';
@@ -2201,7 +2167,6 @@ async function ubahStatusPengajuan(id, statusBaru, tombol) {
 }
 
 async function catatPembayaranKasbon(id, tombol) {
-  // Pemeriksaan awal di antarmuka; izin sebenarnya tetap wajib diperiksa oleh RPC di server.
   if (
     profilSaatIni?.role !== "admin" ||
     profilSaatIni?.account_status !== "approved"
@@ -2222,74 +2187,36 @@ async function catatPembayaranKasbon(id, tombol) {
   if (!confirm("Catat pembayaran sebesar " + formatRupiah(jumlah) + "?")) return;
 
   tombol.disabled = true;
-  pesan($("pesanAdmin"), "Mengirim pencatatan pembayaran...", "");
+  pesan($("pesanAdmin"), "Mencatat pembayaran...");
 
-  let dataPembayaran;
   try {
-    const hasil = await supabaseClient.rpc("catat_pembayaran_kasbon", {
+    const { data, error } = await supabaseClient.rpc("catat_pembayaran_kasbon", {
       p_pengajuan_id: id,
       p_jumlah: jumlah
     });
 
-    if (hasil.error) {
-      // Jangan otomatis mencoba ulang: jika koneksi terputus, hasil di server mungkin perlu diperiksa.
-      pesan(
-        $("pesanAdmin"),
-        "Server belum mengonfirmasi pencatatan pembayaran: " + hasil.error.message +
-          ". Jangan catat ulang dulu. Periksa status dan Riwayat Pembayaran untuk memastikan apakah transaksi sudah masuk.",
-        "error"
-      );
-      tombol.disabled = false;
-      return;
+    if (error) throw error;
+    if (!data || typeof data !== "object") {
+      throw new Error("Hasil pembayaran tidak dapat dibaca. Muat ulang data sebelum mencoba lagi.");
     }
 
-    dataPembayaran = hasil.data;
-    if (!dataPembayaran || typeof dataPembayaran !== "object") {
-      pesan(
-        $("pesanAdmin"),
-        "Server merespons, tetapi rincian pembayaran tidak terbaca. Jangan catat ulang dulu; periksa Riwayat Pembayaran.",
-        "error"
-      );
-      tombol.disabled = false;
-      return;
-    }
+    pesan(
+      $("pesanAdmin"),
+      "Pembayaran berhasil dicatat. Total dibayar: " +
+        formatRupiah(data.jumlah_dibayar) +
+        " · Sisa tagihan: " +
+        formatRupiah(data.sisa_tagihan) +
+        " · Status: " + data.status + ".",
+      "success"
+    );
+    await muatPengajuan();
+    await muatPanelAdmin();
   } catch (error) {
     pesan(
       $("pesanAdmin"),
-      "Koneksi terputus saat menunggu konfirmasi pembayaran. Jangan catat ulang dulu. Periksa status dan Riwayat Pembayaran sebelum mencoba lagi.",
+      "Pembayaran gagal dicatat: " + error.message,
       "error"
     );
-    tombol.disabled = false;
-    return;
-  }
-
-  // RPC telah sukses. Kegagalan memuat ulang tampilan tidak boleh dilaporkan sebagai pembayaran gagal.
-  const rincian = [];
-  if (dataPembayaran.jumlah_dibayar !== undefined) {
-    rincian.push("Total dibayar: " + formatRupiah(dataPembayaran.jumlah_dibayar));
-  }
-  if (dataPembayaran.sisa_tagihan !== undefined) {
-    rincian.push("Sisa tagihan: " + formatRupiah(dataPembayaran.sisa_tagihan));
-  }
-  if (dataPembayaran.status) rincian.push("Status: " + dataPembayaran.status);
-
-  pesan(
-    $("pesanAdmin"),
-    "Pembayaran berhasil dicatat." + (rincian.length ? " " + rincian.join(" · ") + "." : " Silakan periksa Riwayat Pembayaran untuk melihat rinciannya."),
-    "success"
-  );
-
-  try {
-    await muatPengajuan();
-    await muatPanelAdmin();
-  } catch (errorMuat) {
-    // Transaksi sudah berhasil; minta pengguna memuat ulang tampilan, bukan mengulang pembayaran.
-    pesan(
-      $("pesanAdmin"),
-      "Pembayaran berhasil dicatat, tetapi tampilan belum berhasil diperbarui. Muat ulang halaman untuk melihat data terbaru. Jangan catat pembayaran yang sama lagi.",
-      "success"
-    );
-  } finally {
     tombol.disabled = false;
   }
 }

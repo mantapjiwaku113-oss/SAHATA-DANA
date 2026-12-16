@@ -2556,6 +2556,10 @@ $("formVerifikasi").addEventListener("submit", async event => {
   tombol.disabled = true;
   pesan($("pesanVerifikasi"), "Memeriksa status dan mengunggah dokumen secara privat...");
 
+  // Catat file yang berhasil diunggah agar file yatim dapat dibersihkan jika penyimpanan DB gagal.
+  const fileIdentitasTerunggah = [];
+  let pengajuanVerifikasiTersimpan = false;
+
   try {
     const { data: statusAktif, error: errorStatus } = await supabaseClient
       .from("verifikasi_identitas")
@@ -2579,11 +2583,13 @@ $("formVerifikasi").addEventListener("submit", async event => {
       .from(BUCKET_DOKUMEN_IDENTITAS)
       .upload(pathKtp, ktp, { cacheControl: "3600", upsert: false, contentType: ktp.type });
     if (errorUploadKtp) throw errorUploadKtp;
+    fileIdentitasTerunggah.push(pathKtp);
 
     const { error: errorUploadSelfie } = await supabaseClient.storage
       .from(BUCKET_DOKUMEN_IDENTITAS)
       .upload(pathSelfie, selfie, { cacheControl: "3600", upsert: false, contentType: selfie.type });
     if (errorUploadSelfie) throw errorUploadSelfie;
+    fileIdentitasTerunggah.push(pathSelfie);
 
     const { error: errorInsert } = await supabaseClient
       .from("verifikasi_identitas")
@@ -2594,12 +2600,26 @@ $("formVerifikasi").addEventListener("submit", async event => {
         status: "Menunggu Pemeriksaan"
       });
     if (errorInsert) throw errorInsert;
+    pengajuanVerifikasiTersimpan = true;
 
     $("formVerifikasi").reset();
     pesan($("pesanVerifikasi"), "Dokumen berhasil dikirim. Tunggu pemeriksaan admin.", "success");
     await muatVerifikasiSaya();
   } catch (error) {
-    pesan($("pesanVerifikasi"), "Pengiriman dokumen gagal: " + error.message, "error");
+    let pesanTambahan = "";
+    if (!pengajuanVerifikasiTersimpan && fileIdentitasTerunggah.length > 0) {
+      try {
+        const { error: errorPembersihan } = await supabaseClient.storage
+          .from(BUCKET_DOKUMEN_IDENTITAS)
+          .remove(fileIdentitasTerunggah);
+        if (errorPembersihan) {
+          pesanTambahan = " File sementara mungkin masih tersimpan; pembersihan otomatis gagal: " + errorPembersihan.message;
+        }
+      } catch (errorPembersihan) {
+        pesanTambahan = " File sementara mungkin masih tersimpan; pembersihan otomatis gagal: " + errorPembersihan.message;
+      }
+    }
+    pesan($("pesanVerifikasi"), "Pengiriman dokumen gagal: " + error.message + pesanTambahan, "error");
   } finally {
     tombol.disabled = false;
   }

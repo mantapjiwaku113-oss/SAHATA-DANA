@@ -1034,10 +1034,15 @@ function perbaruiJamHeader() {
     timeZone: "Asia/Jakarta", weekday: "short", day: "2-digit", month: "short", year: "numeric"
   }).format(sekarang);
 }
+
 perbaruiJamHeader();
 setInterval(perbaruiJamHeader, 1000);
+
 const formatRupiah = angka => new Intl.NumberFormat("id-ID", {
-  style: "currency", currency: "IDR", maximumFractionDigits: 2, minimumFractionDigits: 0
+  style: "currency",
+  currency: "IDR",
+  minimumFractionDigits: 0,
+  maximumFractionDigits: 0
 }).format(Number(angka) || 0);
 
 let modeAuth = "login";

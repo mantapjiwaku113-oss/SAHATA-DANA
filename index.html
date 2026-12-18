@@ -763,6 +763,56 @@ footer{letter-spacing:.25px}
 @media(max-width:540px){.header-actions{gap:5px}.header-profile-button{width:36px;height:36px;min-width:36px;flex-basis:36px}.sound-toggle{padding:7px 8px!important;font-size:9px!important}.profile-info-shell{padding:17px}.profile-info-hero{align-items:center;gap:13px}.profile-info-avatar{width:80px;height:80px;flex-basis:80px}.profile-info-title-wrap h2{font-size:17px}.profile-info-grid{grid-template-columns:1fr}.profile-info-field{padding:11px 12px}}
 @media(prefers-reduced-motion:reduce){.profile-info-dialog[open]{animation:none}.profile-avatar-clickable,.profile-list-avatar[role="button"]{transition:none}}
 
+
+/* ===== SAHATA SOCIAL STORIES ===== */
+.story-panel{position:relative;overflow:hidden}
+.story-panel .panel-heading{margin-bottom:16px}
+.story-rail{display:flex;gap:14px;overflow-x:auto;padding:8px 4px 15px;scroll-snap-type:x mandatory}
+.story-person{flex:0 0 86px;display:flex;flex-direction:column;align-items:center;gap:8px;text-align:center;scroll-snap-align:start;min-width:0}
+.story-ring{width:70px;height:70px;padding:3px;border-radius:50%;border:2px solid #61d9ff;background:linear-gradient(135deg,#2b9eff,#75f2ff);box-shadow:0 0 0 3px rgba(71,188,255,.09),0 0 22px rgba(36,164,255,.2);display:grid;place-items:center}
+.story-ring img,.story-ring .story-initial{width:100%;height:100%;border-radius:50%;object-fit:cover;background:#071a2b;display:grid;place-items:center;color:#dff8ff;font-weight:900}
+.story-ring.add-story{border-style:dashed;background:rgba(17,64,92,.42);color:#7fe4ff;font-size:28px}
+.story-person-name{max-width:86px;color:#b9d8e9;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.story-feed{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.story-card{position:relative;overflow:hidden;min-width:0;border:1px solid rgba(151,221,255,.2);border-radius:16px;background:linear-gradient(145deg,rgba(13,42,64,.76),rgba(3,13,25,.9));box-shadow:0 12px 28px rgba(0,0,0,.22)}
+.story-card-media{position:relative;display:grid;place-items:center;min-height:180px;max-height:350px;aspect-ratio:4/5;overflow:hidden;background:linear-gradient(145deg,#102e45,#03070c)}
+.story-card-media img,.story-card-media video{width:100%;height:100%;position:absolute;inset:0;object-fit:cover}
+.story-card-media.story-text{padding:24px;background:radial-gradient(circle at 20% 15%,rgba(83,211,255,.28),transparent 45%),linear-gradient(145deg,#16456b,#081326 70%);text-align:center}
+.story-text-caption{font-size:clamp(18px,2.5vw,25px);font-weight:850;line-height:1.45;color:#f0fbff;overflow-wrap:anywhere;white-space:pre-wrap}
+.story-card-content{padding:13px}
+.story-card-author{display:flex;align-items:center;gap:9px;margin-bottom:10px;min-width:0}
+.story-mini-avatar{width:34px;height:34px;flex:0 0 34px;display:grid;place-items:center;overflow:hidden;border-radius:50%;border:1px solid rgba(123,220,255,.5);background:#12314a;color:#c8f3ff;font-weight:800;font-size:12px}
+.story-mini-avatar img{width:100%;height:100%;object-fit:cover}
+.story-author-copy{min-width:0;flex:1}
+.story-author-copy strong{display:block;font-size:12px;color:#e8f8ff;overflow-wrap:anywhere}
+.story-author-copy span{display:block;color:#83a9c3;font-size:10px;margin-top:3px}
+.story-caption{color:#c5deee;font-size:12px;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere;margin:8px 0}
+.story-action-row{display:flex;gap:7px;flex-wrap:wrap;margin-top:10px}
+.story-action-row button{padding:8px 10px;font-size:11px}
+.story-action-row .is-liked{color:#fff;border-color:rgba(255,111,151,.5);background:linear-gradient(135deg,#d84b79,#8b285c)}
+.story-comment-list{border-top:1px solid rgba(145,208,239,.13);margin-top:12px;padding-top:8px;max-height:150px;overflow:auto}
+.story-comment{font-size:11px;line-height:1.45;color:#abc9dc;padding:5px 0;overflow-wrap:anywhere}
+.story-comment strong{color:#e5f7ff}
+.story-comment.reply{margin-left:16px;padding-left:9px;border-left:2px solid rgba(91,207,255,.3)}
+.story-comment-form{display:flex;gap:6px;margin-top:8px}
+.story-comment-form input{min-width:0;padding:9px;font-size:11px}
+.story-comment-form button{padding:8px 10px;font-size:11px;white-space:nowrap}
+.story-compose{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin:10px 0 18px;padding:15px;border:1px solid rgba(127,211,247,.18);border-radius:14px;background:rgba(2,14,27,.34)}
+.story-compose .field{margin-bottom:10px}
+.story-compose textarea{min-height:76px}
+.story-compose .story-compose-wide{grid-column:1/-1}
+.story-feed-empty{grid-column:1/-1;padding:22px 12px;text-align:center;border:1px dashed rgba(125,205,241,.22);border-radius:12px;color:#8fb0c7;font-size:12px;line-height:1.6}
+.story-viewer{width:min(460px,calc(100vw - 24px));max-width:460px;max-height:92vh;padding:0;overflow:hidden;border:1px solid rgba(127,222,255,.42);border-radius:19px;color:#edf9ff;background:#030b15;box-shadow:0 30px 90px #000b}
+.story-viewer::backdrop{background:rgba(0,3,10,.84);backdrop-filter:blur(7px)}
+.story-viewer-media{position:relative;display:grid;place-items:center;min-height:360px;max-height:72vh;aspect-ratio:9/14;overflow:hidden;background:#02070e}
+.story-viewer-media img,.story-viewer-media video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.story-viewer-text{padding:30px;text-align:center;font-size:clamp(22px,5vw,32px);font-weight:850;line-height:1.5;white-space:pre-wrap;overflow-wrap:anywhere}
+.story-viewer-top{position:absolute;z-index:2;left:12px;right:12px;top:12px;display:flex;align-items:center;justify-content:space-between;gap:8px}
+.story-viewer-top button{padding:8px 10px}
+.story-viewer-caption{position:absolute;z-index:2;bottom:0;left:0;right:0;padding:45px 15px 15px;background:linear-gradient(transparent,rgba(0,0,0,.82));color:#fff;font-size:13px;line-height:1.5;white-space:pre-wrap}
+@media(max-width:850px){.story-feed{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.story-feed{grid-template-columns:1fr}.story-card-media{aspect-ratio:4/3;max-height:320px}.story-compose{grid-template-columns:1fr}.story-compose .story-compose-wide{grid-column:auto}.story-person{flex-basis:78px}.story-ring{width:64px;height:64px}}
+
 </style>
 </head>
 <body>
@@ -818,6 +868,48 @@ footer{letter-spacing:.25px}
       <div class="card"><div class="label">Menunggu Persetujuan</div><div class="number" id="totalMenunggu">0 pengajuan</div></div>
       <div class="card"><div class="label">Total Karyawan</div><div class="number" id="totalKaryawan">0 orang</div></div>
     </section>
+
+
+    <section id="panelStories" class="panel story-panel" hidden>
+      <div class="panel-heading">
+        <div>
+          <h2>SAHATA Stories</h2>
+          <div class="sub">Bagikan kabar singkat kepada komunitas SAHATA DANA. Story aktif selama 24 jam.</div>
+        </div>
+        <button id="tombolMuatStories" class="secondary" type="button">Muat ulang</button>
+      </div>
+      <div id="storyRail" class="story-rail" aria-label="Story pengguna"></div>
+      <form id="formStory" class="story-compose">
+        <div class="field">
+          <label for="jenisStory">Jenis Story</label>
+          <select id="jenisStory">
+            <option value="text">Teks</option>
+            <option value="image">Foto</option>
+            <option value="video">Video pendek</option>
+          </select>
+        </div>
+        <div class="field">
+          <label for="fileStory">Foto / video (opsional untuk teks)</label>
+          <input id="fileStory" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm">
+          <small style="display:block;margin-top:6px;color:#91b2cb">Foto maks. 8 MB; video MP4/WEBM maks. 25 MB. Gunakan video pendek.</small>
+        </div>
+        <div class="field story-compose-wide">
+          <label for="captionStory">Tulis cerita atau keterangan</label>
+          <textarea id="captionStory" maxlength="500" placeholder="Apa kabar hari ini? (maks. 500 karakter)"></textarea>
+        </div>
+        <div class="story-compose-wide">
+          <button id="tombolKirimStory" type="submit">＋ Bagikan Story</button>
+          <p id="pesanStory" class="notice" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+      <div class="panel-heading">
+        <div><h2>Story terbaru</h2><div class="sub">Like, komentar, dan bagikan tautan Story.</div></div>
+      </div>
+      <div id="storyFeed" class="story-feed"><div class="story-feed-empty">Memuat Story...</div></div>
+    </section>
+    <dialog id="storyViewer" class="story-viewer">
+      <div id="storyViewerContent"></div>
+    </dialog>
 
     <section id="panelFotoProfil" class="panel" hidden>
       <div class="panel-heading">
@@ -1099,6 +1191,7 @@ function aturTampilanMasuk() {
   $("panelAdmin").hidden = true;
   $("panelVerifikasi").hidden = true;
   $("panelFotoProfil").hidden = true;
+  if ($("panelStories")) $("panelStories").hidden = true;
 }
 
 function aturTampilanDashboard() {
@@ -1116,6 +1209,7 @@ function aturTampilanDashboard() {
   $("tombolAdmin").hidden = !adalahAdmin;
   $("bukaForm").hidden = adalahAdmin;
   $("areaForm").hidden = true;
+  $("panelStories").hidden = false;
 }
 
 async function periksaAkun(user) {
@@ -1146,6 +1240,7 @@ async function periksaAkun(user) {
   aturTampilanDashboard();
   await muatPengaturanBunga();
   await muatPengajuan();
+  await muatStories();
   if (profilSaatIni?.role !== "admin") {
     await muatFotoProfilSaya();
     await muatVerifikasiSaya();
@@ -2876,6 +2971,285 @@ async function ubahStatusVerifikasi(id, statusBaru, tombol) {
     tombol.disabled = false;
   }
 }
+
+
+// ===== SAHATA STORIES: media privat, like, komentar, dan berbagi =====
+const BUCKET_STORY_MEDIA = "story-media";
+const BATAS_FOTO_STORY = 8 * 1024 * 1024;
+const BATAS_VIDEO_STORY = 25 * 1024 * 1024;
+let daftarStories = [];
+let signedStoryUrls = new Map();
+let profilStoryCache = new Map();
+
+function storyEscape(value) {
+  return String(value ?? "").replace(/[&<>"']/g, ch => ({
+    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+  })[ch]);
+}
+function storyInisial(nama) {
+  return (String(nama || "?").trim().split(/\s+/).slice(0,2).map(x=>x[0]||"").join("") || "?").toUpperCase();
+}
+function storyWaktu(iso) {
+  const d = new Date(iso);
+  if (Number.isNaN(d.getTime())) return "";
+  const selisih = Math.max(0, Date.now()-d.getTime());
+  if (selisih < 60000) return "baru saja";
+  if (selisih < 3600000) return Math.floor(selisih/60000)+" mnt lalu";
+  if (selisih < 86400000) return Math.floor(selisih/3600000)+" jam lalu";
+  return d.toLocaleDateString("id-ID",{day:"2-digit",month:"short"});
+}
+function storyProfil(id) {
+  return profilStoryCache.get(id) || {full_name:"Pengguna SAHATA",avatar_path:null};
+}
+async function storySignedUrl(path) {
+  if (!path) return null;
+  if (signedStoryUrls.has(path)) return signedStoryUrls.get(path);
+  const {data,error}=await supabaseClient.storage.from(BUCKET_STORY_MEDIA).createSignedUrl(path,3600);
+  if (error) throw error;
+  signedStoryUrls.set(path,data.signedUrl);
+  return data.signedUrl;
+}
+async function storyAvatarUrl(path) {
+  if (!path) return null;
+  try {
+    const {data,error}=await supabaseClient.storage.from(BUCKET_FOTO_PROFIL).createSignedUrl(path,1800);
+    if (error) return null;
+    return data.signedUrl;
+  } catch (_) { return null; }
+}
+function storySetPesan(teks,tipe="") {
+  const el=$("pesanStory");
+  if (el) pesan(el,teks,tipe);
+}
+async function muatStories() {
+  if (!penggunaSaatIni || profilSaatIni?.account_status !== "approved") return;
+  const rail=$("storyRail"), feed=$("storyFeed");
+  rail.replaceChildren();
+  feed.innerHTML='<div class="story-feed-empty">Memuat Story...</div>';
+  try {
+    const {data,error}=await supabaseClient.from("stories")
+      .select("id,user_id,media_type,caption,media_path,created_at,expires_at")
+      .gt("expires_at",new Date().toISOString())
+      .order("created_at",{ascending:false}).limit(80);
+    if (error) throw error;
+    daftarStories=data||[];
+    const userIds=[...new Set(daftarStories.map(x=>x.user_id).filter(Boolean))];
+    profilStoryCache=new Map();
+    if (userIds.length) {
+      const {data:profiles,error:profileError}=await supabaseClient.from("profiles")
+        .select("id,full_name,avatar_path").in("id",userIds);
+      if (!profileError) (profiles||[]).forEach(p=>profilStoryCache.set(p.id,p));
+    }
+    const mine=daftarStories.find(x=>x.user_id===penggunaSaatIni.id);
+    const add=document.createElement("button");
+    add.type="button";add.className="story-person";add.style.cssText="background:none;border:0;box-shadow:none;padding:0;color:inherit";
+    add.innerHTML='<span class="story-ring add-story">＋</span><span class="story-person-name">Buat Story</span>';
+    add.addEventListener("click",()=>{$("jenisStory").focus();$("formStory").scrollIntoView({behavior:"smooth",block:"center"});});
+    rail.append(add);
+    const grouped=new Map();
+    daftarStories.forEach(st=>{if(!grouped.has(st.user_id))grouped.set(st.user_id,[]);grouped.get(st.user_id).push(st);});
+    for (const [uid,items] of grouped) {
+      const profile=storyProfil(uid);
+      const item=items[0];
+      const btn=document.createElement("button");
+      btn.type="button";btn.className="story-person";btn.style.cssText="background:none;border:0;box-shadow:none;padding:0;color:inherit";
+      const avatar=await storyAvatarUrl(profile.avatar_path);
+      btn.innerHTML='<span class="story-ring">'+(avatar?'<img alt="" src="'+storyEscape(avatar)+'">':'<span class="story-initial">'+storyEscape(storyInisial(profile.full_name))+'</span>')+'</span><span class="story-person-name">'+storyEscape(uid===penggunaSaatIni.id?"Story Anda":profile.full_name)+'</span>';
+      btn.addEventListener("click",()=>bukaStoryViewer(item.id));
+      rail.append(btn);
+    }
+    if (!daftarStories.length) feed.innerHTML='<div class="story-feed-empty">Belum ada Story aktif. Jadilah yang pertama membagikan kabar.</div>';
+    else {
+      feed.replaceChildren();
+      for (const story of daftarStories) feed.append(await buatKartuStory(story));
+    }
+    storySetPesan("");
+  } catch (error) {
+    feed.innerHTML='<div class="story-feed-empty">Story belum dapat dimuat. Periksa tabel stories, kebijakan RLS, dan bucket privat story-media.</div>';
+    storySetPesan("Gagal memuat Story: "+error.message,"error");
+  }
+}
+async function buatKartuStory(story) {
+  const profile=storyProfil(story.user_id);
+  const card=document.createElement("article");card.className="story-card";
+  const avatar=await storyAvatarUrl(profile.avatar_path);
+  const media=document.createElement("div");media.className="story-card-media";
+  if (story.media_type==="text" || !story.media_path) {
+    media.classList.add("story-text");
+    const text=document.createElement("div");text.className="story-text-caption";
+    text.textContent=story.caption||"Story";
+    media.append(text);
+  } else {
+    try {
+      const url=await storySignedUrl(story.media_path);
+      const node=document.createElement(story.media_type==="video"?"video":"img");
+      node.src=url;
+      if(story.media_type==="video"){node.controls=true;node.playsInline=true;node.preload="metadata";}
+      else {node.alt="Foto Story";node.loading="lazy";}
+      media.append(node);
+    } catch (_) {
+      media.textContent="Media tidak dapat dibuka. Periksa izin Storage.";
+    }
+  }
+  const content=document.createElement("div");content.className="story-card-content";
+  const author=document.createElement("div");author.className="story-card-author";
+  author.innerHTML='<span class="story-mini-avatar">'+(avatar?'<img alt="" src="'+storyEscape(avatar)+'">':storyEscape(storyInisial(profile.full_name)))+'</span><span class="story-author-copy"><strong>'+storyEscape(profile.full_name||"Pengguna")+'</strong><span>'+storyEscape(storyWaktu(story.created_at))+' · berakhir '+storyEscape(new Date(story.expires_at).toLocaleTimeString("id-ID",{hour:"2-digit",minute:"2-digit"}))+'</span></span>';
+  content.append(author);
+  if(story.caption && story.media_type!=="text"){const cap=document.createElement("div");cap.className="story-caption";cap.textContent=story.caption;content.append(cap);}
+  const actions=document.createElement("div");actions.className="story-action-row";
+  const like=document.createElement("button");like.type="button";like.className="secondary small";like.textContent="♡ Suka";
+  const count=document.createElement("span");count.className="story-caption";count.style.margin="auto 0";
+  const share=document.createElement("button");share.type="button";share.className="secondary small";share.textContent="↗ Bagikan";
+  actions.append(like,count,share);content.append(actions);
+  const comments=document.createElement("div");comments.className="story-comment-list";comments.innerHTML='<div class="story-comment">Memuat komentar…</div>';content.append(comments);
+  const form=document.createElement("form");form.className="story-comment-form";
+  const input=document.createElement("input");input.type="text";input.maxLength=500;input.placeholder="Tulis komentar…";input.setAttribute("aria-label","Tulis komentar");
+  const send=document.createElement("button");send.type="submit";send.textContent="Kirim";
+  form.append(input,send);content.append(form);
+  card.append(media,content);
+  let likes=[];
+  try {
+    const {data,error}=await supabaseClient.from("story_likes").select("user_id").eq("story_id",story.id);
+    if(error) throw error;
+    likes=data||[];
+    const isLiked=likes.some(x=>x.user_id===penggunaSaatIni.id);
+    like.classList.toggle("is-liked",isLiked);like.textContent=(isLiked?"♥ Disukai":"♡ Suka")+" · "+likes.length;
+    count.textContent=likes.length+" suka";
+  } catch(error) { like.title="Tidak dapat memuat like: "+error.message; }
+  like.addEventListener("click",async()=>{
+    like.disabled=true;
+    try {
+      const exists=likes.some(x=>x.user_id===penggunaSaatIni.id);
+      if(exists){
+        const {error}=await supabaseClient.from("story_likes").delete().eq("story_id",story.id).eq("user_id",penggunaSaatIni.id);
+        if(error)throw error;
+        likes=likes.filter(x=>x.user_id!==penggunaSaatIni.id);
+      }else{
+        const {data,error}=await supabaseClient.from("story_likes").insert({story_id:story.id,user_id:penggunaSaatIni.id}).select("user_id").single();
+        if(error)throw error;likes.push(data);
+      }
+      like.classList.toggle("is-liked",likes.some(x=>x.user_id===penggunaSaatIni.id));
+      like.textContent=(likes.some(x=>x.user_id===penggunaSaatIni.id)?"♥ Disukai":"♡ Suka")+" · "+likes.length;
+      count.textContent=likes.length+" suka";
+    }catch(error){alert("Like gagal disimpan: "+error.message);}
+    finally{like.disabled=false;}
+  });
+  share.addEventListener("click",async()=>{
+    const url=new URL(location.href);url.hash="story-"+encodeURIComponent(story.id);
+    const shareData={title:"SAHATA Stories",text:"Lihat Story "+(profile.full_name||"pengguna SAHATA DANA"),url:url.href};
+    try {
+      if(navigator.share) await navigator.share(shareData);
+      else if(navigator.clipboard?.writeText){await navigator.clipboard.writeText(url.href);alert("Tautan Story disalin. Penerima harus masuk ke SAHATA DANA untuk melihatnya.");}
+      else {prompt("Salin tautan Story ini:",url.href);}
+    } catch(error){if(error.name!=="AbortError")alert("Tautan Story: "+url.href);}
+  });
+  form.addEventListener("submit",async e=>{
+    e.preventDefault();const body=input.value.trim();if(!body)return;
+    send.disabled=true;
+    try{
+      const {error}=await supabaseClient.from("story_comments").insert({story_id:story.id,user_id:penggunaSaatIni.id,body,parent_comment_id:null});
+      if(error)throw error;
+      input.value="";await muatKomentarStory(story.id,comments);
+    }catch(error){alert("Komentar gagal disimpan: "+error.message);}
+    finally{send.disabled=false;}
+  });
+  await muatKomentarStory(story.id,comments);
+  return card;
+}
+async function muatKomentarStory(storyId,container) {
+  try {
+    const {data,error}=await supabaseClient.from("story_comments")
+      .select("id,user_id,parent_comment_id,body,created_at").eq("story_id",storyId)
+      .order("created_at",{ascending:true}).limit(40);
+    if(error)throw error;
+    const rows=data||[];
+    const ids=[...new Set(rows.map(x=>x.user_id).filter(Boolean))];
+    const names=new Map();
+    ids.forEach(id=>names.set(id,storyProfil(id).full_name||"Pengguna"));
+    const missing=ids.filter(id=>!profilStoryCache.has(id));
+    if(missing.length){
+      const {data:profiles}=await supabaseClient.from("profiles").select("id,full_name").in("id",missing);
+      (profiles||[]).forEach(p=>names.set(p.id,p.full_name||"Pengguna"));
+    }
+    container.replaceChildren();
+    if(!rows.length){container.innerHTML='<div class="story-comment">Belum ada komentar.</div>';return;}
+    rows.forEach(row=>{
+      const el=document.createElement("div");el.className="story-comment"+(row.parent_comment_id?" reply":"");
+      const strong=document.createElement("strong");strong.textContent=(names.get(row.user_id)||"Pengguna")+": ";
+      el.append(strong,document.createTextNode(row.body||""));
+      const reply=document.createElement("button");reply.type="button";reply.className="secondary small";reply.textContent="Balas";reply.style.cssText="padding:4px 7px;margin:4px 0 0;font-size:10px";
+      reply.addEventListener("click",async()=>{
+        const body=prompt("Balas komentar ini (maks. 500 karakter):");
+        if(body===null||!body.trim())return;
+        reply.disabled=true;
+        try{
+          const {error}=await supabaseClient.from("story_comments").insert({story_id:storyId,user_id:penggunaSaatIni.id,body:body.trim().slice(0,500),parent_comment_id:row.id});
+          if(error)throw error;
+          await muatKomentarStory(storyId,container);
+        }catch(error){alert("Balasan gagal disimpan: "+error.message);}
+        finally{reply.disabled=false;}
+      });
+      el.append(document.createElement("br"),reply);
+      container.append(el);
+    });
+  }catch(error){container.innerHTML='<div class="story-comment">Komentar tidak dapat dimuat. Periksa kebijakan RLS.</div>';}
+}
+async function bukaStoryViewer(storyId) {
+  const story=daftarStories.find(x=>String(x.id)===String(storyId));if(!story)return;
+  const dialog=$("storyViewer"),wrap=$("storyViewerContent");
+  wrap.replaceChildren();
+  const media=document.createElement("div");media.className="story-viewer-media";
+  const top=document.createElement("div");top.className="story-viewer-top";
+  const profile=storyProfil(story.user_id);
+  const name=document.createElement("strong");name.textContent=profile.full_name||"Pengguna";
+  const close=document.createElement("button");close.type="button";close.className="secondary";close.textContent="Tutup";close.addEventListener("click",()=>dialog.close());
+  top.append(name,close);media.append(top);
+  if(story.media_type==="text"||!story.media_path){const t=document.createElement("div");t.className="story-viewer-text";t.textContent=story.caption||"Story";media.append(t);}
+  else try{const url=await storySignedUrl(story.media_path);const n=document.createElement(story.media_type==="video"?"video":"img");n.src=url;if(story.media_type==="video"){n.controls=true;n.autoplay=true;n.playsInline=true;}else n.alt="Foto Story";media.append(n);}
+  catch(_){const t=document.createElement("div");t.className="story-viewer-text";t.textContent="Media tidak tersedia";media.append(t);}
+  if(story.caption&&story.media_type!=="text"){const cap=document.createElement("div");cap.className="story-viewer-caption";cap.textContent=story.caption;media.append(cap);}
+  wrap.append(media);
+  if(!dialog.open)dialog.showModal();
+}
+$("jenisStory").addEventListener("change",()=>{
+  const type=$("jenisStory").value, file=$("fileStory");
+  file.required=type!=="text";
+  file.accept=type==="image"?"image/jpeg,image/png,image/webp":type==="video"?"video/mp4,video/webm":"image/jpeg,image/png,image/webp,video/mp4,video/webm";
+});
+$("formStory").addEventListener("submit",async event=>{
+  event.preventDefault();
+  if(!penggunaSaatIni||profilSaatIni?.account_status!=="approved"){storySetPesan("Masuk dengan akun yang telah disetujui untuk membuat Story.","error");return;}
+  const type=$("jenisStory").value,file=$("fileStory").files[0]||null,caption=$("captionStory").value.trim(),button=$("tombolKirimStory");
+  if(type==="text"&&!caption){storySetPesan("Isi teks Story terlebih dahulu.","error");return;}
+  if(type!=="text"&&!file){storySetPesan("Pilih foto atau video untuk Story ini.","error");return;}
+  if(file){
+    if(type==="image"&&!file.type.startsWith("image/")){storySetPesan("Jenis Story foto harus berupa gambar.","error");return;}
+    if(type==="video"&&!file.type.startsWith("video/")){storySetPesan("Jenis Story video harus berupa video.","error");return;}
+    const limit=type==="video"?BATAS_VIDEO_STORY:BATAS_FOTO_STORY;
+    if(file.size>limit){storySetPesan("Ukuran file melebihi batas "+(type==="video"?"25 MB":"8 MB")+".","error");return;}
+  }
+  button.disabled=true;storySetPesan("Mengunggah Story...");
+  let mediaPath=null;
+  try{
+    if(file){
+      const ext=(file.name.split(".").pop()||"bin").toLowerCase().replace(/[^a-z0-9]/g,"");
+      mediaPath=penggunaSaatIni.id+"/"+crypto.randomUUID()+"."+ext;
+      const {error:uploadError}=await supabaseClient.storage.from(BUCKET_STORY_MEDIA).upload(mediaPath,file,{upsert:false,contentType:file.type});
+      if(uploadError)throw uploadError;
+    }
+    const payload={user_id:penggunaSaatIni.id,media_type:type,caption:caption||null,media_path:mediaPath,expires_at:new Date(Date.now()+24*60*60*1000).toISOString()};
+    const {error}=await supabaseClient.from("stories").insert(payload);
+    if(error)throw error;
+    $("captionStory").value="";$("fileStory").value="";$("jenisStory").value="text";$("fileStory").required=false;
+    storySetPesan("Story berhasil dibagikan dan akan kedaluwarsa dalam 24 jam.","success");
+    signedStoryUrls.clear();await muatStories();
+  }catch(error){
+    if(mediaPath){try{await supabaseClient.storage.from(BUCKET_STORY_MEDIA).remove([mediaPath]);}catch(_){}}
+    storySetPesan("Gagal membagikan Story: "+error.message+". Pastikan tabel, RLS, dan bucket story-media sudah disiapkan.","error");
+  }finally{button.disabled=false;}
+});
+$("tombolMuatStories").addEventListener("click",muatStories);
+
 
 $("tombolDaftar").addEventListener("click", () => {
   aturModeAuth(modeAuth === "login" ? "daftar" : "login");

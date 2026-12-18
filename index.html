@@ -3001,12 +3001,24 @@ function storyWaktu(iso) {
 function storyProfil(id) {
   return profilStoryCache.get(id) || {full_name:"Pengguna SAHATA",avatar_path:null};
 }
-async function storySignedUrl(path) {
+async function storySignedUrl(path, expiresAt) {
   if (!path) return null;
-  if (signedStoryUrls.has(path)) return signedStoryUrls.get(path);
-  const {data,error}=await supabaseClient.storage.from(BUCKET_STORY_MEDIA).createSignedUrl(path,3600);
+  const expiryMs = new Date(expiresAt || 0).getTime();
+  const now = Date.now();
+  if (!Number.isFinite(expiryMs) || expiryMs <= now) {
+    signedStoryUrls.delete(path);
+    throw new Error("Story sudah kedaluwarsa.");
+  }
+  const cached = signedStoryUrls.get(path);
+  if (cached && now < cached.validUntilMs && cached.storyExpiryMs === expiryMs) return cached.url;
+  signedStoryUrls.delete(path);
+  const remainingSeconds = Math.floor((expiryMs - now) / 1000);
+  if (remainingSeconds < 1) throw new Error("Story sudah kedaluwarsa.");
+  const ttlSeconds = Math.min(3600, remainingSeconds);
+  const {data,error}=await supabaseClient.storage.from(BUCKET_STORY_MEDIA).createSignedUrl(path,ttlSeconds);
   if (error) throw error;
-  signedStoryUrls.set(path,data.signedUrl);
+  const validUntilMs = Math.min(expiryMs, now + ttlSeconds * 1000);
+  signedStoryUrls.set(path,{url:data.signedUrl,validUntilMs,storyExpiryMs:expiryMs});
   return data.signedUrl;
 }
 async function storyAvatarUrl(path) {
@@ -3064,11 +3076,33 @@ async function muatStories() {
       for (const story of daftarStories) feed.append(await buatKartuStory(story));
     }
     storySetPesan("");
+    await abrirStoryDelEnlace();
   } catch (error) {
     feed.innerHTML='<div class="story-feed-empty">Story belum dapat dimuat. Periksa tabel stories, kebijakan RLS, dan bucket privat story-media.</div>';
     storySetPesan("Gagal memuat Story: "+error.message,"error");
   }
 }
+async function abrirStoryDelEnlace() {
+  if (!penggunaSaatIni || profilSaatIni?.account_status !== "approved") return;
+  const hash = String(location.hash || "");
+  if (!hash.startsWith("#story-")) return;
+  let storyId;
+  try { storyId = decodeURIComponent(hash.slice("#story-".length)); }
+  catch (_) { return; }
+  if (!storyId) return;
+  const story = daftarStories.find(item => String(item.id) === String(storyId));
+  if (!story) {
+    storySetPesan("Story dari tautan ini sudah kedaluwarsa atau tidak tersedia.", "error");
+    return;
+  }
+  if (new Date(story.expires_at).getTime() <= Date.now()) {
+    signedStoryUrls.delete(story.media_path);
+    storySetPesan("Story dari tautan ini sudah kedaluwarsa.", "error");
+    return;
+  }
+  await bukaStoryViewer(story.id);
+}
+
 async function buatKartuStory(story) {
   const profile=storyProfil(story.user_id);
   const card=document.createElement("article");card.className="story-card";
@@ -3081,7 +3115,7 @@ async function buatKartuStory(story) {
     media.append(text);
   } else {
     try {
-      const url=await storySignedUrl(story.media_path);
+      const url=await storySignedUrl(story.media_path,story.expires_at);
       const node=document.createElement(story.media_type==="video"?"video":"img");
       node.src=url;
       if(story.media_type==="video"){node.controls=true;node.playsInline=true;node.preload="metadata";}
@@ -3196,6 +3230,11 @@ async function muatKomentarStory(storyId,container) {
 }
 async function bukaStoryViewer(storyId) {
   const story=daftarStories.find(x=>String(x.id)===String(storyId));if(!story)return;
+  if (new Date(story.expires_at).getTime() <= Date.now()) {
+    if (story.media_path) signedStoryUrls.delete(story.media_path);
+    storySetPesan("Story ini sudah kedaluwarsa. Muat ulang daftar Story.", "error");
+    return;
+  }
   const dialog=$("storyViewer"),wrap=$("storyViewerContent");
   wrap.replaceChildren();
   const media=document.createElement("div");media.className="story-viewer-media";
@@ -3205,7 +3244,7 @@ async function bukaStoryViewer(storyId) {
   const close=document.createElement("button");close.type="button";close.className="secondary";close.textContent="Tutup";close.addEventListener("click",()=>dialog.close());
   top.append(name,close);media.append(top);
   if(story.media_type==="text"||!story.media_path){const t=document.createElement("div");t.className="story-viewer-text";t.textContent=story.caption||"Story";media.append(t);}
-  else try{const url=await storySignedUrl(story.media_path);const n=document.createElement(story.media_type==="video"?"video":"img");n.src=url;if(story.media_type==="video"){n.controls=true;n.autoplay=true;n.playsInline=true;}else n.alt="Foto Story";media.append(n);}
+  else try{const url=await storySignedUrl(story.media_path,story.expires_at);const n=document.createElement(story.media_type==="video"?"video":"img");n.src=url;if(story.media_type==="video"){n.controls=true;n.autoplay=true;n.playsInline=true;}else n.alt="Foto Story";media.append(n);}
   catch(_){const t=document.createElement("div");t.className="story-viewer-text";t.textContent="Media tidak tersedia";media.append(t);}
   if(story.caption&&story.media_type!=="text"){const cap=document.createElement("div");cap.className="story-viewer-caption";cap.textContent=story.caption;media.append(cap);}
   wrap.append(media);
@@ -3249,7 +3288,11 @@ $("formStory").addEventListener("submit",async event=>{
   }finally{button.disabled=false;}
 });
 $("tombolMuatStories").addEventListener("click",muatStories);
-
+window.addEventListener("hashchange", () => {
+  if (location.hash.startsWith("#story-") && penggunaSaatIni && profilSaatIni?.account_status === "approved") {
+    muatStories();
+  }
+});
 
 $("tombolDaftar").addEventListener("click", () => {
   aturModeAuth(modeAuth === "login" ? "daftar" : "login");

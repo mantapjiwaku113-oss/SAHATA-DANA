@@ -813,6 +813,109 @@ footer{letter-spacing:.25px}
 @media(max-width:850px){.story-feed{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:560px){.story-feed{grid-template-columns:1fr}.story-card-media{aspect-ratio:4/3;max-height:320px}.story-compose{grid-template-columns:1fr}.story-compose .story-compose-wide{grid-column:auto}.story-person{flex-basis:78px}.story-ring{width:64px;height:64px}}
 
+
+/* ===== MOBILE RESPONSIVE REFINEMENT — KEEP EXISTING SAHATA COLORS/THEME ===== */
+html{width:100%;overflow-x:clip;scroll-padding-top:90px}
+body{width:100%;min-width:0;overflow-x:hidden}
+main,header,footer{min-width:0}
+img,video,canvas,svg{max-width:100%}
+.card,.panel,.login-card,.profile-info-dialog,.story-card{min-width:0}
+.card *, .panel *, .login-card *{min-width:0}
+.finance-table-wrap,.story-rail,.story-comment-list{overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch}
+button,input,textarea,select{max-width:100%}
+
+@media(max-width:760px){
+  button,input,textarea,select{touch-action:manipulation}
+  button{min-height:40px}
+  input,textarea,select{font-size:16px}
+  main{padding:22px 14px 24px}
+  header{padding:13px 14px;gap:9px}
+  .panel{margin-top:16px;padding:17px}
+  .cards{gap:10px;margin-top:16px}
+  .card{padding:16px}
+  .number{font-size:clamp(18px,4.8vw,23px);line-height:1.25;margin-top:10px}
+  .label{font-size:11px;line-height:1.45}
+  .panel-heading{gap:10px}
+  .panel-heading>div{flex:1 1 180px;min-width:0}
+  .panel-heading>button{flex:0 0 auto}
+  .form-actions,.row-actions,.finance-actions{gap:8px}
+  .form-actions button,.row-actions button{flex:0 1 auto}
+  .finance-dashboard{padding:14px;margin-bottom:18px}
+  .finance-dashboard .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+  .finance-dashboard .card{padding:13px}
+  .finance-dashboard .number{font-size:clamp(16px,4.4vw,20px)}
+  .finance-filters{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .finance-table-wrap{max-width:100%}
+  .finance-table{min-width:760px}
+  .story-feed{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .story-card-content{padding:11px}
+  .story-action-row{gap:6px}
+  .story-action-row button{flex:1 1 auto;min-width:0}
+  .story-compose{gap:10px;padding:12px}
+  .login-wrap{width:100%;max-width:440px;margin:14px auto}
+  .login-card{padding:clamp(17px,5vw,23px)}
+  footer{margin-top:28px;padding:18px 12px}
+}
+
+@media(max-width:650px){
+  header{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:9px 10px}
+  .brand{min-width:0;font-size:clamp(15px,4.5vw,18px);letter-spacing:1.7px;line-height:1.25}
+  .brand small{max-width:100%;font-size:8px;letter-spacing:1px;line-height:1.5;overflow-wrap:anywhere}
+  .header-clock{grid-column:1;grid-row:2;justify-self:start;max-width:100%;margin:0;padding:6px 9px}
+  .header-actions{grid-column:2;grid-row:2;justify-self:end;display:flex;align-items:center;justify-content:flex-end;flex-wrap:wrap;max-width:100%;gap:5px;padding:0}
+  .header-actions button{min-height:36px;padding:7px 9px;font-size:10px}
+  .header-profile-button{width:35px;height:35px;min-width:35px;flex-basis:35px}
+  #labelAkun{max-width:92px;font-size:10px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sound-toggle{max-width:82px;white-space:nowrap}
+  #dashboard>h1{font-size:clamp(23px,6vw,28px);line-height:1.2}
+  #dashboard>.cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #dashboard>.cards>.card:nth-child(3){grid-column:1/-1}
+  .story-feed{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .story-card-media{aspect-ratio:4/5;max-height:300px}
+  .profile-editor{gap:14px}
+  .profile-editor-content{flex-basis:100%;min-width:0}
+  .profile-info-dialog{width:calc(100vw - 20px);max-height:88dvh}
+  .profile-info-shell{padding:15px}
+}
+
+@media(max-width:420px){
+  main{padding:18px 10px 20px}
+  header{padding:11px 10px;gap:8px}
+  .brand{font-size:15px;letter-spacing:1.2px}
+  .brand small{font-size:7px;letter-spacing:.7px}
+  .header-clock{padding:5px 7px;gap:6px}
+  #tanggalSistem{font-size:8px}
+  .clock-label{font-size:7px}
+  #jamSistem{font-size:12px}
+  .header-actions{gap:4px}
+  .header-actions button{padding:6px 7px;font-size:9px}
+  #labelAkun{max-width:72px;padding:0 3px}
+  .sound-toggle{max-width:70px;font-size:8px!important;padding:6px 6px!important}
+  .panel{padding:13px;border-radius:15px}
+  .card{padding:13px;border-radius:14px}
+  #dashboard>.cards{gap:8px}
+  #dashboard>.cards .label{font-size:10px}
+  #dashboard>.cards .number{font-size:clamp(16px,4.5vw,19px)}
+  .finance-dashboard .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .finance-filters{grid-template-columns:1fr}
+  .story-feed{grid-template-columns:1fr}
+  .story-card-media{aspect-ratio:4/3;max-height:300px}
+  .story-action-row button{font-size:10px;padding:8px 7px}
+  .story-viewer{width:calc(100vw - 16px);max-height:90dvh}
+  .story-viewer-media{min-height:240px;max-height:68dvh}
+  .form-actions button,.row-actions button{flex:1 1 130px}
+}
+
+@media(max-width:340px){
+  .header-clock{grid-column:1/-1;grid-row:2}
+  .header-actions{grid-column:1/-1;grid-row:3;justify-self:start;justify-content:flex-start}
+  #dashboard>.cards{grid-template-columns:1fr}
+  #dashboard>.cards>.card:nth-child(3){grid-column:auto}
+  .finance-dashboard .cards{grid-template-columns:1fr}
+}
+
+@media(hover:none){.card:hover{transform:none}}
+
 </style>
 </head>
 <body>

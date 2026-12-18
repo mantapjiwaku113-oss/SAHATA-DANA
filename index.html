@@ -2290,16 +2290,15 @@ document.addEventListener("click", event => {
 function renderDaftarAdmin(items) {
   const daftar = $("daftarAdmin");
   daftar.replaceChildren();
-  if (!items.length) {
+  if (!items || !items.length) {
     const kosong = document.createElement("div");
     kosong.className = "empty";
     kosong.textContent = "Belum ada pengajuan kasbon.";
-    kosong.textContent = "Belum ada akun karyawan.";
     daftar.appendChild(kosong);
     return;
   }
 
-  karyawan.forEach(item => {
+  items.forEach(item => {
     const baris = document.createElement("div");
     baris.className = "request";
     const judul = document.createElement("div");
@@ -2429,7 +2428,7 @@ function renderDaftarProfil(items) {
     return;
   }
 
-  items.forEach(item => {
+  karyawan.forEach(item => {
     const baris = document.createElement("div");
     baris.className = "request";
 

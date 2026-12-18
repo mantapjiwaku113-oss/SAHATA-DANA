@@ -3237,7 +3237,7 @@ $("formStory").addEventListener("submit",async event=>{
       const {error:uploadError}=await supabaseClient.storage.from(BUCKET_STORY_MEDIA).upload(mediaPath,file,{upsert:false,contentType:file.type});
       if(uploadError)throw uploadError;
     }
-    const payload={user_id:penggunaSaatIni.id,media_type:type,caption:caption||null,media_path:mediaPath,expires_at:new Date(Date.now()+24*60*60*1000).toISOString()};
+    const payload={user_id:penggunaSaatIni.id,media_type:type==="image"?"photo":type,caption:caption||null,media_path:mediaPath,expires_at:new Date(Date.now()+24*60*60*1000).toISOString()};
     const {error}=await supabaseClient.from("stories").insert(payload);
     if(error)throw error;
     $("captionStory").value="";$("fileStory").value="";$("jenisStory").value="text";$("fileStory").required=false;

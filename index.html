@@ -1030,6 +1030,81 @@ footer{margin-top:34px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
 
+
+/* ===== MOBILE CLEANUP PASS: layout-only overrides; app logic unchanged ===== */
+@media (max-width: 650px) {
+  html { scroll-padding-top: 14px; }
+  body { overflow-x: clip; background-attachment: scroll; }
+  header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 10px 8px;
+    padding: 14px 13px;
+  }
+  .brand { min-width: 0; font-size: 17px; letter-spacing: 1.3px; line-height: 1.2; }
+  .brand small { margin-top: 4px; font-size: 8px; letter-spacing: .65px; line-height: 1.45; }
+  .header-actions { min-width: 0; max-width: 100%; justify-content: flex-end; gap: 5px; }
+  .header-actions button { min-height: 38px; padding: 8px 10px; font-size: 11px; }
+  .header-clock { grid-column: 1 / -1; justify-self: start; margin: 0; padding: 7px 10px; border-radius: 12px; }
+  .header-clock .clock-copy { gap: 1px; }
+  #tanggalSistem { font-size: 10px; }
+  main { width: 100%; max-width: 100%; padding: 17px 12px 28px; }
+  main > h1, #dashboard > h1 { font-size: 23px; line-height: 1.25; margin-bottom: 5px; }
+  h2 { font-size: 17px; line-height: 1.3; }
+  .sub { font-size: 12.5px; line-height: 1.5; }
+  #dashboard > .cards { grid-template-columns: minmax(0, 1fr); gap: 10px; margin-top: 16px; }
+  #dashboard > .cards > .card { padding: 15px 16px; border-radius: 15px; }
+  #dashboard > .cards > .card .number { margin-top: 8px; font-size: 22px; line-height: 1.25; }
+  .panel { margin-top: 14px; padding: 15px 13px; border-radius: 16px; }
+  .panel-heading { align-items: stretch; gap: 9px; margin-bottom: 12px; }
+  .panel-heading > div { min-width: 0; flex: 1 1 100%; }
+  .panel-heading > button { align-self: flex-start; min-height: 38px; padding: 9px 12px; }
+  .finance-dashboard { margin: 12px 0 18px; padding: 13px; border-radius: 15px; }
+  .finance-dashboard .cards { grid-template-columns: minmax(0, 1fr); gap: 9px; }
+  .finance-dashboard .card { padding: 13px; }
+  .finance-dashboard .number { font-size: 19px; line-height: 1.3; }
+  .finance-filters { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .field { margin-bottom: 13px; min-width: 0; }
+  label { font-size: 12px; line-height: 1.4; }
+  input, textarea, select {
+    width: 100%; max-width: 100%; min-width: 0; min-height: 46px;
+    padding: 12px 13px; border-radius: 11px; font-size: 16px;
+  }
+  textarea { min-height: 94px; }
+  button { min-height: 44px; border-radius: 11px; padding: 11px 14px; }
+  .form-actions { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; }
+  .form-actions button, .row-actions button { width: 100%; min-width: 0; }
+  #areaForm { min-width: 0; }
+  #areaForm h2 { margin-top: 4px; }
+  #daftarPengajuan .request { margin: 10px 0; padding: 13px; border: 1px solid var(--line); border-radius: 13px; background: rgba(7, 25, 49, .58); }
+  .request-title { font-size: 14px; line-height: 1.45; }
+  .request-meta { font-size: 12px; line-height: 1.65; }
+  .status { line-height: 1.3; }
+  .history-panel { padding: 11px; }
+  .profile-editor { align-items: flex-start; gap: 13px; }
+  .profile-editor-content { flex: 1 1 100%; min-width: 0; }
+  .profile-avatar-shell { width: 84px; height: 84px; flex-basis: 84px; }
+  .profile-avatar-fallback { font-size: 29px; }
+  .story-compose { gap: 10px; }
+  .story-feed { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .story-card, .story-card-media { min-width: 0; }
+  .finance-table-wrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .finance-table { min-width: 760px; }
+  .notice { overflow-wrap: anywhere; }
+  footer { margin-top: 28px; padding: 18px 12px; }
+}
+@media (max-width: 380px) {
+  header { padding: 12px 10px; }
+  .brand { font-size: 15px; letter-spacing: 1px; }
+  .brand small { font-size: 7px; letter-spacing: .45px; }
+  .header-actions { gap: 4px; }
+  .header-actions button { padding: 7px 8px; font-size: 10px; }
+  main { padding: 14px 9px 24px; }
+  .panel { padding: 13px 11px; }
+  #dashboard > .cards > .card { padding: 13px; }
+}
+
 </style>
 </head>
 <body>

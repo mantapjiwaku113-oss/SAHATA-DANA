@@ -1332,9 +1332,12 @@ async function periksaAkun(user) {
   if (profil.account_status !== "approved") {
     await supabaseClient.auth.signOut();
     aturTampilanMasuk();
-    pesan($("pesanLogin"), profil.account_status === "rejected"
+    const pesanStatus = profil.account_status === "rejected"
       ? "Pendaftaran akun ditolak. Hubungi admin."
-      : "Akun masih menunggu persetujuan admin.", "error");
+      : profil.account_status === "inactive"
+        ? "Akun Anda sedang dinonaktifkan oleh admin. Hubungi admin jika perlu mengaktifkannya kembali."
+        : "Akun masih menunggu persetujuan admin.";
+    pesan($("pesanLogin"), pesanStatus, "error");
     return false;
   }
 
@@ -2317,18 +2320,20 @@ function renderDaftarProfil(items) {
 
     baris.append(kepala, rincian, tanggal);
 
-    // Hanya akun employee berstatus pending/rejected yang dapat diubah di panel ini.
-    if (item.role === "employee" && ["pending", "rejected"].includes(item.account_status)) {
+    // Pengelolaan akun employee: status bisa diaktifkan/nonaktifkan tanpa menghapus riwayat keuangan.
+    if (item.role === "employee") {
       const aksi = document.createElement("div");
       aksi.className = "row-actions";
       aksi.style.marginTop = "12px";
 
-      const setuju = document.createElement("button");
-      setuju.type = "button";
-      setuju.className = "small";
-      setuju.textContent = item.account_status === "rejected" ? "Aktifkan" : "Setujui";
-      setuju.addEventListener("click", () => ubahStatusAkun(item.id, "approved", setuju));
-      aksi.appendChild(setuju);
+      if (["pending", "rejected", "inactive"].includes(item.account_status)) {
+        const aktifkan = document.createElement("button");
+        aktifkan.type = "button";
+        aktifkan.className = "small";
+        aktifkan.textContent = item.account_status === "pending" ? "Setujui" : "Aktifkan";
+        aktifkan.addEventListener("click", () => ubahStatusAkun(item.id, "approved", aktifkan));
+        aksi.appendChild(aktifkan);
+      }
 
       if (item.account_status === "pending") {
         const tolak = document.createElement("button");
@@ -2339,7 +2344,17 @@ function renderDaftarProfil(items) {
         aksi.appendChild(tolak);
       }
 
-      baris.appendChild(aksi);
+      if (item.account_status === "approved") {
+        const nonaktifkan = document.createElement("button");
+        nonaktifkan.type = "button";
+        nonaktifkan.className = "small danger";
+        nonaktifkan.textContent = "Nonaktifkan";
+        nonaktifkan.title = "Menonaktifkan akses akun tanpa menghapus riwayat kasbon/pembayaran";
+        nonaktifkan.addEventListener("click", () => ubahStatusAkun(item.id, "inactive", nonaktifkan));
+        aksi.appendChild(nonaktifkan);
+      }
+
+      if (aksi.childElementCount) baris.appendChild(aksi);
     }
 
     daftar.appendChild(baris);
@@ -2351,8 +2366,15 @@ async function ubahStatusAkun(id, statusBaru, tombol) {
     pesan($("pesanAdmin"), "Hanya admin aktif yang dapat mengubah status akun.", "error");
     return;
   }
-  const labelStatus = statusBaru === "approved" ? "menyetujui/mengaktifkan" : "menolak";
-  if (!confirm("Yakin ingin " + labelStatus + " akun karyawan ini?")) return;
+  const labelStatus = statusBaru === "approved"
+    ? "mengaktifkan/menyetujui"
+    : statusBaru === "inactive"
+      ? "MENONAKTIFKAN"
+      : "menolak";
+  const peringatan = statusBaru === "inactive"
+    ? "\n\nAkun tidak dapat masuk setelah status ini berlaku. Riwayat kasbon dan pembayaran TIDAK dihapus."
+    : "";
+  if (!confirm("Yakin ingin " + labelStatus + " akun karyawan ini?" + peringatan)) return;
 
   tombol.disabled = true;
   pesan($("pesanAdmin"), "Memperbarui status akun...");
@@ -2362,7 +2384,8 @@ async function ubahStatusAkun(id, statusBaru, tombol) {
       p_status: statusBaru
     });
     if (error) throw error;
-    pesan($("pesanAdmin"), "Status akun berhasil diubah menjadi " + statusBaru + ".", "success");
+    const labelHasil = statusBaru === "inactive" ? "nonaktif" : statusBaru === "approved" ? "aktif/disetujui" : "ditolak";
+    pesan($("pesanAdmin"), "Status akun berhasil diubah menjadi " + labelHasil + ". Riwayat keuangan tetap tersimpan.", "success");
     await muatPanelAdmin();
     await muatJumlahKaryawan();
   } catch (error) {

@@ -274,6 +274,9 @@ input[type="file"]::file-selector-button{
 input[type="date"]::-webkit-calendar-picker-indicator{filter:invert(1);opacity:.75}
 textarea{min-height:90px;resize:vertical}
 .form-actions,.row-actions{gap:9px}
+/* Fix klik aksi manajemen akun agar selalu dapat menerima input */
+#daftarProfil .row-actions{position:relative;z-index:10;pointer-events:auto}
+#daftarProfil .row-actions button{position:relative;z-index:11;pointer-events:auto;touch-action:manipulation}
 .request{padding:16px 0;border-bottom:1px solid rgba(116,193,234,.16)}
 .request:last-child{border-bottom:0}
 .request-title{color:#f0faff;font-weight:800}
@@ -916,6 +919,117 @@ button,input,textarea,select{max-width:100%}
 
 @media(hover:none){.card:hover{transform:none}}
 
+
+
+/* ===== SAHATA DANA RESPONSIVE LAYOUT REFINEMENT ===== */
+html{scroll-behavior:smooth;scroll-padding-top:94px}
+body{overflow-x:hidden}
+main{width:100%;max-width:1320px;padding:clamp(16px,2.5vw,32px) clamp(12px,2.4vw,30px) 36px}
+#dashboard{width:100%;min-width:0}
+#dashboard>h1{margin-bottom:7px}
+#dashboard>.sub{max-width:720px}
+#dashboard>.cards{grid-template-columns:repeat(3,minmax(0,1fr));align-items:stretch;margin-top:20px;gap:14px}
+#dashboard>.cards>.card{min-width:0;min-height:124px;display:flex;flex-direction:column;justify-content:space-between;padding:clamp(16px,2vw,23px)}
+.card .label{line-height:1.5}
+.number{line-height:1.25;overflow-wrap:anywhere;word-break:break-word}
+.panel{min-width:0;padding:clamp(15px,2vw,24px);margin-top:20px}
+.panel-heading{align-items:center}
+.panel-heading>div{min-width:0;flex:1}
+.panel-heading button{flex-shrink:0}
+#panelAdmin>section.panel{margin-top:14px;padding:clamp(14px,1.8vw,22px)}
+#dashboard form{max-width:100%}
+#dashboard .field{min-width:0}
+#dashboard input,#dashboard textarea,#dashboard select{max-width:100%;min-width:0}
+#dashboard button{max-width:100%;white-space:normal;line-height:1.35}
+.form-actions,.row-actions,.finance-actions{align-items:center}
+.request{padding:17px 0}
+.request-title{line-height:1.45;overflow-wrap:anywhere}
+.request-meta{overflow-wrap:anywhere;word-break:break-word}
+/* Employee list stays collapsed until the admin requests it. */
+.employee-directory-toolbar{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;margin:16px 0 12px}
+.employee-directory-count{font-size:12px;color:#9dbbd6;line-height:1.5}
+.employee-directory-search{flex:1 1 220px;max-width:360px;margin:0}
+#daftarProfil{margin-top:8px}
+#daftarProfil .request{padding:16px;margin:0 0 12px;border:1px solid rgba(116,193,234,.18);border-radius:14px;background:rgba(4,20,42,.42);box-shadow:inset 0 1px 0 rgba(255,255,255,.025)}
+#daftarProfil .profile-list-head{align-items:center;min-width:0}
+#daftarProfil .profile-list-head>div:last-child{min-width:0;overflow-wrap:anywhere}
+#daftarProfil .row-actions{display:flex;flex-wrap:wrap;gap:8px}
+#daftarProfil .row-actions button{min-height:38px}
+#dashboard .story-panel,#dashboard .panel{scroll-margin-top:100px}
+.finance-dashboard{min-width:0;padding:clamp(12px,1.8vw,20px)}
+.finance-dashboard .cards{grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.finance-dashboard .card{min-width:0;padding:15px}
+.finance-dashboard .number{font-size:clamp(17px,1.8vw,22px)}
+.finance-table-wrap{max-width:100%;overscroll-behavior-x:contain}
+.login-wrap{width:100%;max-width:460px;margin:clamp(18px,4vw,42px) auto}
+.login-card{padding:clamp(18px,3vw,30px)}
+header .header-actions{min-width:0}
+footer{margin-top:34px}
+:focus-visible{outline:2px solid #70e3ff;outline-offset:3px}
+@media(min-width:1100px){
+  #dashboard>.cards>.card:hover{transform:translateY(-2px)}
+  #panelAdmin{padding:26px}
+  #daftarProfil{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:start}
+  #daftarProfil .request{height:100%;margin:0}
+}
+@media(max-width:900px){
+  main{padding:22px 16px 30px}
+  #dashboard>.cards{gap:10px}
+  #dashboard>.cards>.card{min-height:112px;padding:16px}
+  .finance-dashboard .cards{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .finance-filters{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:650px){
+  html{scroll-padding-top:76px}
+  header{position:relative;padding:14px 14px;gap:12px;align-items:flex-start}
+  .brand{font-size:18px;letter-spacing:1.8px;line-height:1.3}
+  .brand small{font-size:9px;letter-spacing:1.2px;line-height:1.5}
+  header .header-actions{width:100%;display:flex;gap:7px}
+  .header-actions button{flex:1 1 auto;padding:10px 11px;font-size:12px;min-height:40px}
+  main{padding:18px 12px 26px}
+  #dashboard>h1{font-size:25px}
+  #dashboard>.cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:16px}
+  #dashboard>.cards>.card{min-height:110px;padding:14px;border-radius:14px}
+  #dashboard>.cards>.card:last-child:nth-child(odd){grid-column:1/-1;min-height:94px}
+  .label{font-size:11px;line-height:1.45}
+  .number{font-size:clamp(17px,5vw,22px);margin-top:10px}
+  .panel{margin-top:14px;padding:14px;border-radius:15px}
+  .panel-heading{gap:10px;align-items:flex-start}
+  .panel-heading h2{font-size:17px}
+  .panel-heading>.secondary,.panel-heading>button{flex-shrink:0;padding:9px 10px;font-size:11px}
+  .request{padding:14px 0}
+  .profile-editor{gap:14px;align-items:flex-start}
+  .profile-avatar-shell{width:88px;height:88px;flex-basis:88px}
+  .profile-editor-content{min-width:0;width:100%}
+  .profile-list-avatar{width:46px;height:46px;flex-basis:46px;font-size:17px}
+  .profile-list-head{gap:10px}
+  .form-actions,.row-actions{display:flex;gap:8px}
+  .form-actions button,.row-actions button{flex:1 1 auto}
+  .employee-directory-toolbar{align-items:stretch;flex-direction:column}
+  .employee-directory-toolbar>#tombolDaftarKaryawan{width:100%;min-height:44px}
+  .employee-directory-search{width:100%;max-width:none;flex-basis:auto}
+  #daftarProfil{display:block}
+  #daftarProfil .request{padding:13px;margin-bottom:10px}
+  #daftarProfil .row-actions button{flex:1 1 120px}
+  .finance-dashboard .cards{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+  .finance-dashboard .card{padding:12px}
+  .finance-dashboard .number{font-size:17px}
+  .finance-filters{grid-template-columns:1fr;gap:10px}
+  .finance-table{font-size:11px}
+  .finance-table th,.finance-table td{padding:9px}
+  .login-wrap{margin:12px auto 22px}
+  .login-card{padding:20px 16px}
+  footer{margin-top:24px;padding:18px 12px}
+}
+@media(max-width:380px){
+  #dashboard>.cards{grid-template-columns:1fr}
+  #dashboard>.cards>.card,#dashboard>.cards>.card:last-child:nth-child(odd){grid-column:auto;min-height:92px}
+  .finance-dashboard .cards{grid-template-columns:1fr}
+  .header-actions button{font-size:11px;padding:9px 8px}
+  .row-actions button{flex-basis:100%}
+}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{transition:none!important;animation:none!important}}
+
 </style>
 </head>
 <body>
@@ -1174,9 +1288,14 @@ button,input,textarea,select{max-width:100%}
       <p id="pesanAdmin" class="notice" role="status"></p>
       <div id="daftarAdmin"><div class="empty">Tekan ADMIN untuk memuat data.</div></div>
       <hr>
-      <h2>Akun terdaftar</h2>
-      <div class="sub">Informasi akun dari tabel profiles.</div>
-      <div id="daftarProfil"><div class="empty">Memuat akun...</div></div>
+      <h2>Daftar Karyawan</h2>
+      <div class="sub">Buka daftar hanya saat diperlukan agar panel admin tetap ringkas.</div>
+      <div class="employee-directory-toolbar">
+        <button id="tombolDaftarKaryawan" type="button" aria-expanded="false" aria-controls="daftarProfil">♙ Daftar Karyawan</button>
+        <span id="jumlahDaftarKaryawan" class="employee-directory-count">Daftar disembunyikan untuk menjaga tampilan tetap rapi.</span>
+        <input id="cariKaryawan" class="employee-directory-search" type="search" placeholder="Cari nama atau status karyawan…" aria-label="Cari nama atau status karyawan" hidden>
+      </div>
+      <div id="daftarProfil" hidden><div class="empty">Tekan Daftar Karyawan untuk melihat daftar.</div></div>
       <hr>
       <h2>Verifikasi Identitas Karyawan</h2>
       <div class="sub">Dokumen hanya dapat dibuka oleh pemilik akun dan admin aktif melalui tautan sementara.</div>
@@ -1687,6 +1806,28 @@ $("tombolMuatUlang").addEventListener("click", async () => {
 $("tombolTutupAdmin").addEventListener("click", () => {
   $("panelAdmin").hidden = true;
 });
+
+// Buka/tutup direktori karyawan sesuai kebutuhan admin.
+$("tombolDaftarKaryawan").addEventListener("click", () => {
+  const daftar = $("daftarProfil");
+  const cari = $("cariKaryawan");
+  const buka = daftar.hidden;
+  daftar.hidden = !buka;
+  cari.hidden = !buka;
+  $("tombolDaftarKaryawan").setAttribute("aria-expanded", String(buka));
+  $("tombolDaftarKaryawan").textContent = (buka ? "✕ Tutup Daftar Karyawan" : "♙ Daftar Karyawan (" + profilKaryawanCache.filter(p => p.role === "employee").length + ")");
+  if (buka) {
+    daftar.scrollIntoView({behavior:"smooth",block:"nearest"});
+    cari.focus({preventScroll:true});
+  }
+});
+
+$("cariKaryawan").addEventListener("input", () => {
+  const q = $("cariKaryawan").value.trim().toLocaleLowerCase("id-ID");
+  [...$("daftarProfil").querySelectorAll(":scope > .request")].forEach(row => {
+    row.hidden = !row.textContent.toLocaleLowerCase("id-ID").includes(q);
+  });
+});
 $("tombolAdmin").addEventListener("click", async () => {
   if (profilSaatIni?.role !== "admin") {
     alert("Akses admin tidak diizinkan.");
@@ -2153,11 +2294,12 @@ function renderDaftarAdmin(items) {
     const kosong = document.createElement("div");
     kosong.className = "empty";
     kosong.textContent = "Belum ada pengajuan kasbon.";
+    kosong.textContent = "Belum ada akun karyawan.";
     daftar.appendChild(kosong);
     return;
   }
 
-  items.forEach(item => {
+  karyawan.forEach(item => {
     const baris = document.createElement("div");
     baris.className = "request";
     const judul = document.createElement("div");
@@ -2271,9 +2413,15 @@ if (
 
 function renderDaftarProfil(items) {
   const daftar = $("daftarProfil");
+  const karyawan = (items || []).filter(item => item.role === "employee");
+  const tombolDaftar = $("tombolDaftarKaryawan");
+  const jumlahDaftar = $("jumlahDaftarKaryawan");
+  const cari = $("cariKaryawan");
+  if (jumlahDaftar) jumlahDaftar.textContent = karyawan.length + " akun karyawan terdaftar. Klik tombol untuk membuka daftar.";
+  if (tombolDaftar) tombolDaftar.textContent = "♙ Daftar Karyawan (" + karyawan.length + ")";
   daftar.replaceChildren();
 
-  if (!items.length) {
+  if (!karyawan.length) {
     const kosong = document.createElement("div");
     kosong.className = "empty";
     kosong.textContent = "Belum ada profil.";
@@ -2331,7 +2479,7 @@ function renderDaftarProfil(items) {
         aktifkan.type = "button";
         aktifkan.className = "small";
         aktifkan.textContent = item.account_status === "pending" ? "Setujui" : "Aktifkan";
-        aktifkan.addEventListener("click", () => ubahStatusAkun(item.id, "approved", aktifkan));
+        aktifkan.onclick = () => ubahStatusAkun(item.id, "approved", aktifkan);
         aksi.appendChild(aktifkan);
       }
 
@@ -2340,7 +2488,7 @@ function renderDaftarProfil(items) {
         tolak.type = "button";
         tolak.className = "small danger";
         tolak.textContent = "Tolak";
-        tolak.addEventListener("click", () => ubahStatusAkun(item.id, "rejected", tolak));
+        tolak.onclick = () => ubahStatusAkun(item.id, "rejected", tolak);
         aksi.appendChild(tolak);
       }
 
@@ -2350,7 +2498,7 @@ function renderDaftarProfil(items) {
         nonaktifkan.className = "small danger";
         nonaktifkan.textContent = "Nonaktifkan";
         nonaktifkan.title = "Menonaktifkan akses akun tanpa menghapus riwayat kasbon/pembayaran";
-        nonaktifkan.addEventListener("click", () => ubahStatusAkun(item.id, "inactive", nonaktifkan));
+        nonaktifkan.onclick = () => ubahStatusAkun(item.id, "inactive", nonaktifkan);
         aksi.appendChild(nonaktifkan);
       }
 
@@ -2359,11 +2507,17 @@ function renderDaftarProfil(items) {
 
     daftar.appendChild(baris);
   });
+  const q = $("cariKaryawan")?.value?.trim().toLocaleLowerCase("id-ID") || "";
+  if (q) [...daftar.querySelectorAll(":scope > .request")].forEach(row => {
+    row.hidden = !row.textContent.toLocaleLowerCase("id-ID").includes(q);
+  });
 }
 
 async function ubahStatusAkun(id, statusBaru, tombol) {
   if (profilSaatIni?.role !== "admin" || profilSaatIni?.account_status !== "approved") {
-    pesan($("pesanAdmin"), "Hanya admin aktif yang dapat mengubah status akun.", "error");
+    const teks = "Hanya admin aktif yang dapat mengubah status akun. Silakan keluar lalu login kembali sebagai admin.";
+    pesan($("pesanAdmin"), teks, "error");
+    alert(teks);
     return;
   }
   const labelStatus = statusBaru === "approved"
@@ -2389,7 +2543,9 @@ async function ubahStatusAkun(id, statusBaru, tombol) {
     await muatPanelAdmin();
     await muatJumlahKaryawan();
   } catch (error) {
-    pesan($("pesanAdmin"), "Status akun gagal diubah: " + error.message + ". Pastikan fungsi admin_set_employee_status sudah dibuat di Supabase.", "error");
+    const teks = "Status akun gagal diubah: " + (error?.message || String(error)) + ". Pastikan fungsi admin_set_employee_status sudah dibuat di Supabase.";
+    pesan($("pesanAdmin"), teks, "error");
+    alert(teks);
     tombol.disabled = false;
   }
 }

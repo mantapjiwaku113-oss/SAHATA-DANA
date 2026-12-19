@@ -1146,8 +1146,34 @@ footer{margin-top:34px}
           <input id="passwordLogin" type="password" required minlength="6" autocomplete="current-password" placeholder="Minimal 6 karakter">
         </div>
         <button id="tombolMasuk" type="submit" style="width:100%">Masuk</button>
+        <button type="button" id="tombolLupaPassword" class="linklike" style="width:100%;margin-top:10px">Lupa Password?</button>
         <button type="button" id="tombolDaftar" class="secondary" style="width:100%;margin-top:10px">Daftar Akun Baru</button>
         <p id="pesanLogin" class="notice" role="status" aria-live="polite"></p>
+      </form>
+      <form id="formLupaPassword" hidden>
+        <h2 style="margin-top:0">Pulihkan Password</h2>
+        <p class="sub">Masukkan email akun SAHATA DANA. Kami akan mengirim tautan untuk membuat password baru.</p>
+        <div class="field">
+          <label for="emailPemulihan">Email akun</label>
+          <input id="emailPemulihan" type="email" required autocomplete="email" placeholder="nama@email.com">
+        </div>
+        <button id="tombolKirimPemulihan" type="submit" style="width:100%">Kirim Tautan Reset</button>
+        <button id="tombolKembaliLoginDariLupa" type="button" class="secondary" style="width:100%;margin-top:10px">Kembali ke Login</button>
+        <p id="pesanPemulihan" class="notice" role="status" aria-live="polite"></p>
+      </form>
+      <form id="formPasswordBaru" hidden>
+        <h2 style="margin-top:0">Buat Password Baru</h2>
+        <p class="sub">Buat password baru minimal 6 karakter untuk akun Anda.</p>
+        <div class="field">
+          <label for="passwordBaru">Password baru</label>
+          <input id="passwordBaru" type="password" required minlength="6" autocomplete="new-password" placeholder="Minimal 6 karakter">
+        </div>
+        <div class="field">
+          <label for="konfirmasiPasswordBaru">Ulangi password baru</label>
+          <input id="konfirmasiPasswordBaru" type="password" required minlength="6" autocomplete="new-password" placeholder="Ketik ulang password baru">
+        </div>
+        <button id="tombolSimpanPasswordBaru" type="submit" style="width:100%">Simpan Password Baru</button>
+        <p id="pesanPasswordBaru" class="notice" role="status" aria-live="polite"></p>
       </form>
     </div>
   </section>
@@ -1478,7 +1504,15 @@ function aturModeAuth(mode) {
   pesan($("pesanLogin"), "");
 }
 
+function tampilkanFormAuth(formAktif) {
+  $("formLogin").hidden = formAktif !== "login";
+  $("formLupaPassword").hidden = formAktif !== "lupa";
+  $("formPasswordBaru").hidden = formAktif !== "baru";
+}
+
 function aturTampilanMasuk() {
+  tampilkanFormAuth("login");
+  $("tombolLupaPassword").hidden = false;
   $("halamanLogin").hidden = false;
   $("dashboard").hidden = true;
   $("tombolAdmin").hidden = true;
@@ -3650,6 +3684,77 @@ window.addEventListener("hashchange", () => {
   }
 });
 
+$("tombolLupaPassword").addEventListener("click", () => {
+  $("emailPemulihan").value = $("emailLogin").value.trim();
+  tampilkanFormAuth("lupa");
+  pesan($("pesanPemulihan"), "");
+  $("emailPemulihan").focus();
+});
+
+$("tombolKembaliLoginDariLupa").addEventListener("click", () => {
+  tampilkanFormAuth("login");
+  pesan($("pesanLogin"), "");
+});
+
+$("formLupaPassword").addEventListener("submit", async event => {
+  event.preventDefault();
+  const tombol = $("tombolKirimPemulihan");
+  tombol.disabled = true;
+  pesan($("pesanPemulihan"), "Mengirim tautan pemulihan...");
+  try {
+    const email = $("emailPemulihan").value.trim();
+    const redirectTo = window.location.origin + window.location.pathname;
+    const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo });
+    if (error) throw error;
+    pesan($("pesanPemulihan"), "Jika email tersebut terdaftar, tautan reset akan dikirim. Periksa Kotak Masuk dan folder Spam.", "success");
+  } catch (error) {
+    pesan($("pesanPemulihan"), "Tidak dapat mengirim tautan: " + (error.message || "silakan coba lagi."), "error");
+  } finally {
+    tombol.disabled = false;
+  }
+});
+
+$("formPasswordBaru").addEventListener("submit", async event => {
+  event.preventDefault();
+  const tombol = $("tombolSimpanPasswordBaru");
+  const password = $("passwordBaru").value;
+  const konfirmasi = $("konfirmasiPasswordBaru").value;
+  if (password.length < 6) {
+    pesan($("pesanPasswordBaru"), "Password minimal 6 karakter.", "error");
+    return;
+  }
+  if (password !== konfirmasi) {
+    pesan($("pesanPasswordBaru"), "Konfirmasi password tidak sama.", "error");
+    return;
+  }
+  tombol.disabled = true;
+  pesan($("pesanPasswordBaru"), "Menyimpan password baru...");
+  try {
+    const { error } = await supabaseClient.auth.updateUser({ password });
+    if (error) throw error;
+    await supabaseClient.auth.signOut();
+    $("formPasswordBaru").reset();
+    tampilkanFormAuth("login");
+    aturModeAuth("login");
+    $("passwordLogin").value = "";
+    pesan($("pesanLogin"), "Password berhasil diperbarui. Silakan login dengan password baru.", "success");
+    history.replaceState(null, "", window.location.pathname + window.location.search);
+  } catch (error) {
+    pesan($("pesanPasswordBaru"), "Gagal menyimpan password: " + (error.message || "tautan mungkin kedaluwarsa. Minta tautan reset baru."), "error");
+  } finally {
+    tombol.disabled = false;
+  }
+});
+
+// Supabase mengirim event ini setelah tautan reset yang valid dibuka.
+supabaseClient.auth.onAuthStateChange((event, session) => {
+  if (event === "PASSWORD_RECOVERY" && session) {
+    tampilkanFormAuth("baru");
+    $("tombolLupaPassword").hidden = true;
+    pesan($("pesanPasswordBaru"), "Tautan pemulihan valid. Silakan buat password baru.", "success");
+  }
+});
+
 $("tombolDaftar").addEventListener("click", () => {
   aturModeAuth(modeAuth === "login" ? "daftar" : "login");
 });
@@ -3694,6 +3799,12 @@ $("formLogin").addEventListener("submit", async event => {
   aturTampilanMasuk();
   perbaruiRincianKasbon();
   const { data, error } = await supabaseClient.auth.getSession();
+  if (window.location.hash.includes("type=recovery") && !error && data.session) {
+    tampilkanFormAuth("baru");
+    $("tombolLupaPassword").hidden = true;
+    pesan($("pesanPasswordBaru"), "Tautan pemulihan valid. Silakan buat password baru.", "success");
+    return;
+  }
   if (!error && data.session?.user) {
     await periksaAkun(data.session.user);
   }

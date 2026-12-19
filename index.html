@@ -3703,7 +3703,8 @@ $("formLupaPassword").addEventListener("submit", async event => {
   pesan($("pesanPemulihan"), "Mengirim tautan pemulihan...");
   try {
     const email = $("emailPemulihan").value.trim();
-    const redirectTo = window.location.origin + window.location.pathname;
+    // Penanda query tetap ada meskipun Supabase membersihkan hash token dari URL.
+    const redirectTo = window.location.origin + window.location.pathname + "?recovery=1";
     const { error } = await supabaseClient.auth.resetPasswordForEmail(email, { redirectTo });
     if (error) throw error;
     pesan($("pesanPemulihan"), "Jika email tersebut terdaftar, tautan reset akan dikirim. Periksa Kotak Masuk dan folder Spam.", "success");
@@ -3738,7 +3739,8 @@ $("formPasswordBaru").addEventListener("submit", async event => {
     aturModeAuth("login");
     $("passwordLogin").value = "";
     pesan($("pesanLogin"), "Password berhasil diperbarui. Silakan login dengan password baru.", "success");
-    history.replaceState(null, "", window.location.pathname + window.location.search);
+    // Bersihkan penanda pemulihan setelah password berhasil diganti.
+    history.replaceState(null, "", window.location.pathname);
   } catch (error) {
     pesan($("pesanPasswordBaru"), "Gagal menyimpan password: " + (error.message || "tautan mungkin kedaluwarsa. Minta tautan reset baru."), "error");
   } finally {
@@ -3798,13 +3800,27 @@ $("formLogin").addEventListener("submit", async event => {
 (async function mulaiAplikasi() {
   aturTampilanMasuk();
   perbaruiRincianKasbon();
+
+  // Deteksi niat pemulihan dari query maupun hash. Query ?recovery=1
+  // tetap tersedia walaupun Supabase menghapus token dari hash URL.
+  const parameter = new URLSearchParams(window.location.search);
+  const recoveryDiminta = parameter.get("recovery") === "1" ||
+    window.location.hash.includes("type=recovery");
+
   const { data, error } = await supabaseClient.auth.getSession();
-  if (window.location.hash.includes("type=recovery") && !error && data.session) {
+
+  if (recoveryDiminta) {
+    // Jangan pernah meneruskan ke dashboard dari tautan pemulihan.
     tampilkanFormAuth("baru");
     $("tombolLupaPassword").hidden = true;
-    pesan($("pesanPasswordBaru"), "Tautan pemulihan valid. Silakan buat password baru.", "success");
+    if (!error && data.session) {
+      pesan($("pesanPasswordBaru"), "Tautan pemulihan valid. Silakan buat password baru.", "success");
+    } else {
+      pesan($("pesanPasswordBaru"), "Tautan reset belum dapat diverifikasi atau sudah kedaluwarsa. Minta tautan reset baru, lalu buka tautan terbaru dari email.", "error");
+    }
     return;
   }
+
   if (!error && data.session?.user) {
     await periksaAkun(data.session.user);
   }
